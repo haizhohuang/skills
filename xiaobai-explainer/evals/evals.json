@@ -1,24 +1,26 @@
 {
   "skill_name": "xiaobai-explainer",
-  "notes": "Eval 1 was run by hand against the skill on 2026-12-07; its output is examples/libwebp-lossy/index.html. Evals 2 and 3 have not been run.",
+  "notes": "Eval 1 was run by hand against the skill on 2026-12-07 and 2026-12-08; its output is examples/libwebp-lossy/index.html. Evals 2 and 3 have not been run.",
   "evals": [
     {
       "id": 1,
       "prompt": "用小白debug的风格，把 /Users/haizhohuang/Project/webm/libwebp 里有损压缩的原理图解一下，做成会动的 HTML 页面。",
-      "expected_output": "一个自包含的 index.html 和一份 evidence.md。页面里每个机制配一台会动、带实时读数的等轴测小机器；读数和正文里的数字都能在 evidence.md 里指到 libwebp 的文件和行号，或是附有命令的实测结果；每个类比后面都有边界说明；用 trace.mjs 播放时读数一路变化且控制台没有错误。",
+      "expected_output": "一个自包含的 index.html、一份 evidence.md 和一份 notes.json。页面有目录和详略切换；有一张可搜索、可点击的仓库地图，文件按层次分区，点开能看到逐段讲解、依赖和函数；有流程、导览、概念卡；每个机制配一台由读者点「单步」或「播放」才会动的机器。页面上的数字都能在 evidence.md 里指到 libwebp 的文件和行号，或是扫描、实测的结果；每个类比后面都有边界说明。用 trace.mjs、trace-map.mjs 和 check.mjs 检查时全部通过。",
       "files": []
     },
     {
       "id": 2,
       "prompt": "团队里新来的同事看不懂 TCP 三次握手为什么要三次，两次不行吗。做成一个能自己点的网页给他讲明白。",
-      "expected_output": "一篇围绕「为什么不能两次」展开的图解页面：开场是一个场景或一次抓包，主机画成两台会动作的装置，每一次握手对应装置上的一个动作；明确写出类比到哪里为止，并附上可以用 tcpdump 或 Wireshark 自己验证的命令。",
+      "expected_output": "一篇围绕「为什么不能两次」展开的图解页面：有目录和详略切换；开场是一个场景或一次抓包；主机画成两台由读者控制动作的装置，每一次握手对应装置上的一个动作；明确写出类比到哪里为止，并附上可以用 tcpdump 或 Wireshark 自己验证的命令；有概念卡。背后没有具体仓库，所以没有仓库地图和导览。",
       "files": []
     },
     {
       "id": 3,
       "prompt": "帮我把 src/lru_cache.py 这个文件画成动图讲一下，重点讲清楚为什么淘汰的是最久没用的那个，以及它和 LFU 的区别。",
       "expected_output": "一台把「最近使用」体现在零件位置上的机器，例如一排按使用时间挪动的卡片和一个固定长度的架子；淘汰发生时读者能看到是哪一张被挤出去；页面上标明这是示意，并附上源码摘录和一个换几个访问顺序就能复现的命令。",
-      "files": ["src/lru_cache.py"]
+      "files": [
+        "src/lru_cache.py"
+      ]
     }
   ]
 }

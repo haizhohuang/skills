@@ -22,7 +22,7 @@ if (/@import\s+url\(/i.test(html)) problems.push("the page imports a remote styl
 if (/\bNaN\b/.test(html.slice(html.indexOf("<body")))) problems.push("a path or a readout contains NaN: a table or a plan is missing a value");
 // Rules the figures depend on. Editing the template once dropped a whole block of them, and the
 // figures then drew everything they were meant to hide.
-for (const rule of [".tj [hidden]{display:none}", ".tj .cell{opacity:0", ".tj .patch{opacity:0", ".tj .tj-button"]) {
+for (const rule of [".tj [hidden]{display:none}", ".tj .cell{opacity:0", ".tj .patch{opacity:0", ".tj .tj-button", ".tj .tj-node rect"]) {
   if (!html.includes(rule)) problems.push(`the page stylesheet is missing the rule "${rule}"`);
 }
 const stages = count(/class="iso-stage"/g);
@@ -34,6 +34,19 @@ if (stages === readouts) notes.push(`${stages} figure(s), each with a live reado
 else problems.push(`${stages - readouts} figure stage(s) have no live readout`);
 for (const match of html.matchAll(/<text[^>]*class="iso-face-text"[^>]*>([^<]*)<\/g>/g)) if (count(/class="iso-face-text"/g) > stages) problems.push("a figure carries more than one engraved label; text belongs in the caption");
 if (/<mark>\s*<\/mark>/.test(html)) problems.push("an empty highlighted sentence");
+// A page always offers a way around it and a choice of how much source to show.
+for (const [marker, what] of [['class="tj-toc"', "a table of contents"], ["data-detail-button", "a detail switch"]]) {
+  if (!html.includes(marker)) problems.push(`the page has no ${what}`);
+}
+const map = html.match(/<script type="application\/json" id="repo-map-data">([^<]*)<\/script>/);
+if (map) {
+  const data = JSON.parse(map[1]);
+  notes.push(`repository map: ${data.files.length} files in ${data.layers.length} layers, ${Object.keys(data.lessons).length} files with a lesson`);
+  if (!Object.keys(data.lessons).length) problems.push("the repository map has no lessons; a reader can only see names and dependencies");
+  for (const [path, , , , symbols] of data.files) for (const symbol of symbols) if (!symbol[1]) problems.push(`a symbol of ${path} has no name`);
+}
+const countEach = (pattern) => (html.match(pattern) || []).length;
+notes.push(`overview: ${countEach(/class="tj-tour"/g)} tour, ${countEach(/class="tj-flow"/g)} flow, ${countEach(/<article data-kind=/g)} concept cards`);
 const evidence = join(dir, "evidence.md");
 if (existsSync(evidence)) {
   const rows = readFileSync(evidence, "utf8").split("\n").filter((line) => line.startsWith("|") && !/^\|\s*-+/.test(line) && !/^\|\s*结论/.test(line)).length;

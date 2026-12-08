@@ -1,4 +1,5 @@
 import * as k from "./iso-kit.mjs";
+import { REPO_CSS } from "./repo-map.mjs";
 
 export { k };
 export const S = (paths, style) => k.solidSvg(paths, style);
@@ -303,5 +304,5 @@ export function articleHtml({ title, deck, stations = [], body, script = "", lan
   const rail = stations.length
     ? `<nav class="rail" aria-label="阅读进度"><ol>${stations.map((station, index) => `<li data-station="${esc(station.id)}"><i>${index + 1}</i>${esc(station.name)}</li>`).join("")}</ol></nav>`
     : "";
-  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${k.ISO_CSS}${ARTICLE_CSS.replace("__WIDTH__", String(width))}</style></head><body class="iso tj" data-theme="light">${rail}<main class="page">${body}</main><script type="module">${script.replace(/<\/(script)/gi, "<\\/$1")}</script></body></html>`;
+  return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${k.ISO_CSS}${ARTICLE_CSS.replace("__WIDTH__", String(width))}${REPO_CSS}</style></head><body class="iso tj" data-theme="light">${rail}<main class="page">${body}</main><script type="module">${script.replace(/<\/(script)/gi, "<\\/$1")}</script></body></html>`;
 }

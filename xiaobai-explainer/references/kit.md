@@ -88,6 +88,22 @@ export function somethingFigure() {
 
 页面脚本里可以直接用的名字：绘图库里去掉 `export` 后的全部函数（`iso`、`slabOf`、`lineSvg`、`translateAlong` 等），以及 `STAGE_JS` 提供的 `makeStage`、`follow`、`springTo`、`clamp`、`still`。
 
+## 仓库全貌的接口
+
+都来自 `kit/repo-map.mjs`，样式 `REPO_CSS` 由 `articleHtml` 自动带进页面。内容怎么写在 `references/repo-overview.md`。
+
+| 函数 | 用途 |
+|---|---|
+| `repoMapHtml({ graph, lessons, keyPaths, covered })` | 仓库地图：搜索框、按层次分区的文件、图例，以及选中文件后展开的面板 |
+| `tourHtml(steps)` | 导览：带编号的步骤，每一步列出要读的文件 |
+| `flowHtml(flows)` | 流程：几个步骤排成一行，步骤之间用箭头相连 |
+| `glossaryHtml(entries)` | 概念卡 |
+| `tocHtml(items)` | 目录 |
+| `REPO_MAP_JS` | 地图的交互：选择、搜索、切换全部文件、从导览跳转 |
+| `DETAIL_JS` | 「只看讲解 / 连源码一起看」的切换 |
+
+`graph` 是 `scripts/scan-repo.mjs` 里 `scanRepo(仓库路径, { layers })` 的返回值。`lessons` 的每一段带一个 `code` 字段，内容是从仓库按行号读出的代码。`covered` 是「文件路径到引用它的章节」的对应关系，在小节开头调用 `begin(编号, 标题)` 后由构建脚本记下。
+
 ## 构建脚本
 
 `build.mjs` 负责三件事：
