@@ -3,8 +3,9 @@
 //
 // Usage: node build-index.mjs <run-dir>
 //
-// A branch marked "ok" must have an HTML file that exists, is not a stub and
-// starts like a document; anything else is reported and fails the run. The
+// Every branch except one the user did not ask for must end in an HTML file that exists, is
+// not a stub and is a real document. A branch that failed or was never run counts the same as
+// one whose file is missing: the run has not produced what was asked for. The
 // index is written in every case, so a partial run still has an honest entry
 // page that says which branch is missing and why.
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import { join, resolve } from "node:path";
 const TEXT = {
   zh: {
     title: "三合一讲解",
-    status: { ok: "已生成", problem: "有问题", failed: "未生成", skipped: "未要求", pending: "未开始" },
+    status: { ok: "已生成", problem: "有问题", failed: "未生成", skipped: "未要求", pending: "未运行" },
     use: {
       archify: "想弄清结论和理由时，读这一页。",
       anatomy: "想亲眼看机制怎样运转时，操作这一台机器：拖动它的零件，看读数怎样跟着变。",
@@ -30,12 +31,14 @@ const TEXT = {
     footer: "由 xiaobai-explainer 汇总 · archify · anatomy · pixel-deck · visual-explainer",
     missingFile: "产物文件不存在",
     tooSmall: (n) => `产物只有 ${n} 字节，疑似空壳`,
-    notHtml: "产物不像一个 HTML 文档",
+    notHtml: "产物不是完整的 HTML 文档（缺少 <html> 或 <body>）",
+    notRun: "这一路没有运行，没有生成 HTML",
+    failedHtml: "这一路失败了，没有生成 HTML",
     extraMissing: "附加文件不存在",
   },
   en: {
     title: "Three explanations",
-    status: { ok: "Ready", problem: "Problem", failed: "Not produced", skipped: "Not requested", pending: "Not run" },
+    status: { ok: "Ready", problem: "Problem", failed: "Not produced", skipped: "Not requested", pending: "Never run" },
     use: {
       archify: "Read this page for the conclusion and the reasoning.",
       anatomy: "To watch the mechanism work, operate this machine: drag its parts and watch the readout follow.",
@@ -52,7 +55,9 @@ const TEXT = {
     footer: "Assembled by xiaobai-explainer · archify · anatomy · pixel-deck · visual-explainer",
     missingFile: "the output file does not exist",
     tooSmall: (n) => `the output is only ${n} bytes`,
-    notHtml: "the output does not start like an HTML document",
+    notHtml: "the output is not a complete HTML document (<html> or <body> is missing)",
+    notRun: "this branch was never run, so it produced no HTML",
+    failedHtml: "this branch failed, so it produced no HTML",
     extraMissing: "a linked extra file does not exist",
   },
 };
@@ -80,6 +85,14 @@ for (const b of m.branches ?? []) {
       else if (!looksLikeHtml(path)) problems.push(T.notHtml);
     }
     if (problems.length) failed = true;
+  } else if (b.status === "pending") {
+    problems.push(T.notRun);
+    failed = true;
+  } else if (b.status !== "skipped" && b.status !== "failed") {
+    problems.push(T.notRun);
+    failed = true;
+  } else if (b.status === "failed") {
+    failed = true;
   }
   const extras = (b.extras ?? []).map((extra) => {
     const path = join(dir, extra.file);
@@ -93,18 +106,22 @@ for (const b of m.branches ?? []) {
 writeFileSync(join(dir, "index.html"), render(m, cards));
 console.log(`index: ${join(dir, "index.html")}`);
 for (const c of cards) {
-  const note = c.status === "ok" ? (c.problems.length ? `PROBLEM: ${c.problems.join("; ")}` : human(c.size)) : (c.missing || T.status[c.status] || c.status);
+  const note = c.problems.length ? `MISSING HTML: ${c.problems.join("; ")}`
+    : c.status === "ok" ? human(c.size) : c.status === "failed" ? (c.missing || T.failedHtml) : (c.missing || T.status[c.status] || c.status);
   console.log(`  ${c.id.padEnd(10)} ${String(c.status).padEnd(8)} ${note}`);
 }
 process.exit(failed ? 1 : 0);
 
+// A real page opens as a document and has a body. The body is searched well past the
+// head because a page may carry large inline styles or scripts there.
 function looksLikeHtml(file) {
   const fd = openSync(file, "r");
   try {
-    const buffer = Buffer.alloc(4096);
-    const read = readSync(fd, buffer, 0, 4096, 0);
-    const head = buffer.subarray(0, read).toString("utf8").toLowerCase();
-    return head.includes("<html") || head.includes("<!doctype html");
+    const buffer = Buffer.alloc(2 * 1024 * 1024);
+    const read = readSync(fd, buffer, 0, buffer.length, 0);
+    const text = buffer.subarray(0, read).toString("utf8").toLowerCase();
+    const head = text.slice(0, 4096);
+    return (head.includes("<html") || head.includes("<!doctype html")) && text.includes("<body");
   } finally {
     closeSync(fd);
   }

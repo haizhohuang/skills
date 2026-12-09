@@ -1,18 +1,13 @@
 {
-  "archify": {
-    "repo": "https://github.com/tt-a1i/archify.git",
-    "ref": "main",
-    "path": "archify"
-  },
-  "anatomy": {
-    "repo": "https://github.com/wheresryan22/anatomy.git",
-    "ref": "main",
-    "path": "."
-  },
   "pixel-deck": {
     "repo": "https://github.com/laulauraluo/explainer-decks.git",
     "ref": "main",
     "path": "skills/pixel-deck"
+  },
+  "archify": {
+    "repo": "https://github.com/tt-a1i/archify.git",
+    "ref": "main",
+    "path": "archify"
   },
   "visual-explainer": {
     "repo": "https://github.com/nicobailon/visual-explainer.git",
@@ -21,5 +16,10 @@
     "peers": [
       "playwright-core"
     ]
+  },
+  "anatomy": {
+    "repo": "https://github.com/wheresryan22/anatomy.git",
+    "ref": "main",
+    "path": "."
   }
 }

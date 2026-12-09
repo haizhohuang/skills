@@ -8,7 +8,8 @@
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const BRANCHES = ["archify", "anatomy", "pixel-deck", "visual-explainer"];
+// The order the branches are run in, and the order the index page lists them.
+const BRANCHES = ["pixel-deck", "archify", "visual-explainer", "anatomy"];
 const LABELS = {
   zh: { archify: "一页式讲解", anatomy: "会动的机器图", "pixel-deck": "动画幻灯片", "visual-explainer": "图解页面" },
   en: { archify: "One-page explainer", anatomy: "Animated machine figure", "pixel-deck": "Animated slides", "visual-explainer": "Figure-led page" },
