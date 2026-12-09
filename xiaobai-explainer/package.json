@@ -1,0 +1,8 @@
+{
+  "name": "xiaobai-explainer",
+  "private": true,
+  "description": "Internal dependencies of the xiaobai-explainer skill. scripts/update-sub-skills.mjs installs them when they are missing; nothing here is published.",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

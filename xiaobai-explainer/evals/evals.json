@@ -1,25 +1,41 @@
 {
   "skill_name": "xiaobai-explainer",
-  "notes": "Eval 1 was run by hand against the skill on 2026-12-07 and 2026-12-08; its output is examples/libwebp-lossy/index.html. Evals 2 and 3 have not been run.",
+  "notes": "These evals exercise the orchestrator end to end. Each run should leave a run folder with index.html and the HTML files of every branch the user asked for, plus each branch's own by-products. Eval 1 is the common case (a repository is given, all four branches); eval 2 has no repository, so every number in the brief needs a public source; eval 3 asks for three of the four formats against a large repository; eval 4 asks for one format only. The three sub-skills live in xiaobai-explainer/sub-skills/, so the eval prompts point there. Eval 1 was run by hand on 2026-12-09 through the skill's serial fallback, because that session could not dispatch sub-agents; its record is in xiaobai-explainer-workspace/iteration-1/eval-1-pixel-deck/. That run predates two later changes and shows the earlier state: the sub-skills were siblings of the skill instead of living under sub-skills/, and the third branch was graphify instead of anatomy. The anatomy branch has only been checked mechanically (the bundled dial-indicator example built through the branch's path and command conventions, its line check and captures passing); a model authoring a new figure through this prompt has not been run yet. Parallel dispatch has not been exercised. After visual-explainer replaced the three-branch layout, eval 1's expected output was extended to a fourth file but not rerun; the visual-explainer branch has only been checked mechanically (a page written to its source format and rendered through the branch's command, its browser check passing). Evals 2, 3 and 4 have not been run.",
   "evals": [
     {
       "id": 1,
-      "prompt": "用小白debug的风格，把 /Users/haizhohuang/Project/webm/libwebp 里有损压缩的原理图解一下，做成会动的 HTML 页面。",
-      "expected_output": "一个自包含的 index.html、一份 evidence.md 和一份 notes.json。页面有目录和详略切换；有一张可搜索、可点击的仓库地图，文件按层次分区，点开能看到逐段讲解、依赖和函数；有流程、导览、概念卡；每个机制配一台由读者点「单步」或「播放」才会动的机器。页面上的数字都能在 evidence.md 里指到 libwebp 的文件和行号，或是扫描、实测的结果；每个类比后面都有边界说明。用 trace.mjs、trace-map.mjs 和 check.mjs 检查时全部通过。",
-      "files": []
+      "prompt": "帮我把 ./xiaobai-explainer/sub-skills/pixel-deck 这个 skill 讲清楚：它怎样把一张幻灯片演成动画。四份都要，讲解页、机器图、幻灯片和图解。",
+      "expected_output": "一个运行目录，里面有 index.html、brief.md、manifest.json，以及 <slug>-archify.html、<slug>-anatomy.html、<slug>-pixel-deck.html、<slug>-visual-explainer.html 四个文件。图解页面以图为主，每张图讲一个论点，渲染输出里没有 ✗，并看过渲染脚本生成的缩略图。讲解页结论先行，关键结论用 @source 指到 pixel-deck 的源码行。机器图是 anatomy 的 Figure 规模（一个机制、40 到 80 个零件），例如一条带指针的时间轴：读数来自按 template/deck.html 的时长规则移植的模型，线条检查输出 line ends: 0，并附桌面宽度和 390 像素宽度的截图。幻灯片 5 到 8 张，shoot 报告 0 个问题，附每页 PNG 和 deck.pdf。四份产物对同一事实的说法一致，例如时长的算法和冻结画面的地址写法。sub-skills/ 下没有任何文件被修改。",
+      "files": [
+        "xiaobai-explainer/sub-skills/pixel-deck/"
+      ]
     },
     {
       "id": 2,
-      "prompt": "团队里新来的同事看不懂 TCP 三次握手为什么要三次，两次不行吗。做成一个能自己点的网页给他讲明白。",
-      "expected_output": "一篇围绕「为什么不能两次」展开的图解页面：有目录和详略切换；开场是一个场景或一次抓包；主机画成两台由读者控制动作的装置，每一次握手对应装置上的一个动作；明确写出类比到哪里为止，并附上可以用 tcpdump 或 Wireshark 自己验证的命令；有概念卡。背后没有具体仓库，所以没有仓库地图和导览。",
+      "prompt": "团队新同事问 TCP 三次握手为什么不能是两次，做个讲解给他看。我没有现成的代码仓库。",
+      "expected_output": "运行目录里没有 corpus/ 目录。brief.md 的每条结论都注明公开资料的出处，没有出处的数字不写成事实。机器图把握手画成一台会动的机器，例如两端之间传递的信物和双方的记录牌，读数来自按握手步骤写成的模型。图解页面把握手的三步画成图。讲解页和幻灯片围绕「为什么两次不够」展开。交付回复里说明四份产物依据的都是注明出处的公开资料。",
       "files": []
     },
     {
       "id": 3,
-      "prompt": "帮我把 src/lru_cache.py 这个文件画成动图讲一下，重点讲清楚为什么淘汰的是最久没用的那个，以及它和 LFU 的区别。",
-      "expected_output": "一台把「最近使用」体现在零件位置上的机器，例如一排按使用时间挪动的卡片和一个固定长度的架子；淘汰发生时读者能看到是哪一张被挤出去；页面上标明这是示意，并附上源码摘录和一个换几个访问顺序就能复现的命令。",
+      "prompt": "archify 的 finalize 是怎样一路过门禁、最后交付一个 HTML 的，仓库在 ./xiaobai-explainer/sub-skills/archify。给我一页讲解，再把这个过程做成一台会动的机器，幻灯片和图解不用。",
+      "expected_output": "只运行 archify 和 anatomy 两路：pixel-deck 和 visual-explainer 在清单里标为 skipped，index.html 上显示「未要求」，build-index 退出码为 0。brief.md 写明这次只讲 finalize 的门禁顺序，并指出做成机器的机制和它的角色。讲解页用 @source 指到 finalize 相关的源码行；语料文件未提交时不加 --repo-root。机器图的读数来自按源码里的门禁顺序写成的模型，线条检查输出 line ends: 0。两份产物对门禁顺序的说法一致。",
       "files": [
-        "src/lru_cache.py"
+        "xiaobai-explainer/sub-skills/archify/"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "给下周的分享做一套像素风的动画幻灯片，讲清楚 CDN 的缓存命中和未命中有什么区别。幻灯片就够了，不用做页面、机器图和图解。",
+      "expected_output": "只运行 pixel-deck 这一路：只有一个子 agent 被派发（串行兜底时只执行这一路）。运行目录里有 <slug>-pixel-deck.html、每页 PNG 和 deck.pdf；清单里 archify、anatomy 和 visual-explainer 三路标为 skipped，index.html 上这三张卡片显示「未要求」，不算失败，build-index 退出码为 0。简报仍然要写，因为幻灯片的论点和数字以它为准。交付回复里不出现讲解页、机器图和图解的链接。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "把 TPC-DS 里一条查询在 Spark 和 Gluten 上的执行路径差别画成一张图解就够了，不用做别的。仓库在 ./xiaobai-explainer/sub-skills/archify，就用它当例子，讲它一个页面的门禁流程吧。",
+      "expected_output": "只运行 visual-explainer 这一路：运行目录里有 <slug>-visual-explainer.html，其余三路标为 skipped。页面第一屏就是结论，每张图讲一个论点并带说明文字；最后一次渲染输出里没有 ✗，子 agent 看过渲染脚本生成的缩略图。sub-skills/ 下没有文件被修改；本 skill 目录下存在 node_modules/playwright-core。",
+      "files": [
+        "xiaobai-explainer/sub-skills/archify/"
       ]
     }
   ]
