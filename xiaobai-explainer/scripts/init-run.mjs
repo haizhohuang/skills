@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // The order the branches are run in, and the order the index page lists them.
-const BRANCHES = ["pixel-deck", "archify", "visual-explaminer"];
+const BRANCHES = ["pixel-deck", "archify", "visual-explainer"];
 const LABELS = {
   zh: { archify: "一页式讲解", "pixel-deck": "动画幻灯片", "visual-explainer": "图解页面" },
   en: { archify: "One-page explainer", "pixel-deck": "Animated slides", "visual-explainer": "Figure-led page" },
@@ -59,8 +59,11 @@ const manifest = {
     id,
     title: labels[id],
     file: `${slug}-${id}.html`,
+    // Every branch also explains the terms its artifact uses, in a second page of its own.
+    termsFile: `${slug}-${id}-terms.html`,
     status: "pending",
     summary: "",
+    termsSummary: "",
     verified: "",
     missing: "",
     extras: [],

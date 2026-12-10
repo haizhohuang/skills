@@ -38,7 +38,7 @@
 要求
 - 最终产物必须是写到 {{FINAL}} 的 HTML 幻灯片。PNG 和 PDF 只是检查时的附带产物，不能代替它。
 - 把 {{SUB_SKILLS}}/pixel-deck/template/deck.html 复制为 {{FINAL}}，直接在最终位置编辑。按 pixel-deck 的 Workflow 修改幻灯片和 SCENES，不要改引擎脚本。
-- 5 到 8 张，其中封面一张。每张讲一个论点，配一个会动的场景或者一个步骤列表。属于示意的数字，在页面上注明是示意。
+- 张数由内容决定，不设上限也不设下限：另有封面一张，之后每个论点一张，简报的讲解顺序有几步就讲几步。pixel-deck 的说明里建议闪电演讲用 4 到 8 张，那是针对几分钟短演讲的建议，这里不采用。每张讲一个论点，配一个会动的场景或者一个步骤列表。属于示意的数字，在页面上注明是示意。
 - 截图检查：
   node {{SUB_SKILLS}}/pixel-deck/scripts/shoot.mjs {{FINAL}} --out {{OUT}}/pixel-deck/shots/
   报告 0 个问题、PDF 的页数等于幻灯片的张数、每张 PNG 和每个场景的一帧中间画面你都看过，这三条都满足才算完成。
@@ -76,6 +76,7 @@
 要求
 - 最终产物必须是写到 {{FINAL}} 的 HTML 页面。archify 为项目 README 默认交付静态 SVG，这里不要用 SVG 代替页面。
 - 只用 Explainer 模式，直接生成页面。用户已经明确要这一页，所以不要进入 offer 模式，也不要再提议生成页面。读者和详略按简报。
+- 面板的数量由内容决定，不设上限：简报的讲解顺序有几步，就至少给每一步一个面板。archify 的作者指南里说讲解类页面通常用三到五个面板，那是针对普通问答的建议，这里不采用。
 - 草稿写到 {{OUT}}/archify/candidate.archify.md，并加一行 @meta locale=zh-CN（英文主题用 locale=en）。
 - 有语料时，读者无法自行核实的每条结论都用 @source 指到源码，形式是 @source <id> title="..." path=<相对语料根目录的路径> lines=起:止。行号必须是你打开文件核对过的。没有证据的结论不写成事实。
 - 交付命令，全部使用绝对路径：
@@ -117,6 +118,7 @@
 - 最终产物必须是写到 {{FINAL}} 的 HTML 页面。不要用 Markdown 伴生文件、幻灯片文件或 PPTX 代替它。
 - 页面类型按 visual-explainer 的分类是概念讲解（Concept explainer）：先给出问题和让人一眼看懂的图，再按简报的讲解顺序用图和分步演示讲机制，最后写边界情况和要点。
 - 第一屏就是答案：主要结论用一张图加一句话表达，不设装饰性的开场。
+- 图的张数和页面的长度由内容决定，不设上限也不设下限。
 - 源文件写成 {{OUT}}/visual-explainer/<slug>.src.html，渲染命令是：
   node {{SUB_SKILLS}}/visual-explainer/kit/render.mjs {{OUT}}/visual-explainer/<slug>.src.html -o {{FINAL}}
   不要加 --open。源文件有错误时渲染脚本什么都不写，按它列出的行号修改源文件后重新渲染。

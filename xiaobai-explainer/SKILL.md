@@ -1,6 +1,6 @@
 ---
 name: xiaobai-explainer
-description: 把一个技术主题（可以带一个代码仓库或文件夹）做成三份互相补充的 HTML 讲解，并生成一个汇总入口页：结论先行的一页式讲解页（由 archify 生成）、像素风动画幻灯片（由 pixel-deck 生成，另附每页 PNG 和 PDF）、以图为主的一页图解（由 visual-explainer 生成，每张图讲一个论点）。三个子 skill（archify、pixel-deck、visual-explainer）随本 skill 一起分发，三份产物按 pixel-deck、archify、visual-explainer 的顺序由三个子 agent 逐个制作，每一份都是 HTML 页面，每完成一份就输出它的结果；它们讲的是同一套经过取证的事实。只要用户想把一个系统、模块、协议或代码库「讲清楚」「图解」「做成页面」「做成幻灯片」，尤其是想要其中两种以上的形式、说「三份都要」「讲解、幻灯片、图解一起做」，或提到 xiaobai-explainer 时，就用这个 skill，即使用户没有点名任何子 skill。用户只要其中一种或两种产物时（例如「做一套像素风幻灯片」「做一张图解」），同样用这个 skill，并只做点名的那几路。不用于与代码、系统无关的写作任务。
+description: 把一个技术主题（可以带一个代码仓库或文件夹）做成三份互相补充的 HTML 讲解，并生成一个汇总入口页：结论先行的一页式讲解页（由 archify 生成）、像素风动画幻灯片（由 pixel-deck 生成，另附每页 PNG 和 PDF）、以图为主的一页图解（由 visual-explainer 生成，每张图讲一个论点）。三个子 skill（archify、pixel-deck、visual-explainer）随本 skill 一起分发，三份产物按 pixel-deck、archify、visual-explainer 的顺序由三个子 agent 逐个制作，每完成一份就输出它的结果；每个子 skill 做完主产物后，还用自己的方式单独生成一份概念报告，解释这次讲解涉及的特殊概念和专有名词，所以每一路都是两个 HTML 页面；它们讲的是同一套经过取证的事实。只要用户想把一个系统、模块、协议或代码库「讲清楚」「图解」「做成页面」「做成幻灯片」，尤其是想要其中两种以上的形式、说「三份都要」「讲解、幻灯片、图解一起做」，或提到 xiaobai-explainer 时，就用这个 skill，即使用户没有点名任何子 skill。用户只要其中一种或两种产物时（例如「做一套像素风幻灯片」「做一张图解」），同样用这个 skill，并只做点名的那几路，被选中的每一路仍然配有概念报告。不用于与代码、系统无关的写作任务。
 compatibility: 三个子 skill 位于本 skill 的 sub-skills/ 下，随本 skill 一起分发，不需要另外安装。每次使用前会用 git 联网核对三个子 skill 是否为网上最新的版本，所以需要 git、npm 和网络；连不上时继续使用本地版本。宿主需要能派发子 agent；不能派发时，由你按同样的顺序亲自执行每一路。运行环境：Node 20.10 或更高版本，以及 Chrome/Chromium（archify 的门禁、pixel-deck 的截图和 PDF、visual-explainer 的浏览器检查都要用到）。visual-explainer 的浏览器检查需要软件包 playwright-core，第 0 步会在它缺少时安装。
 ---
 
@@ -17,6 +17,8 @@ compatibility: 三个子 skill 位于本 skill 的 sub-skills/ 下，随本 skil
 | `pixel-deck` | `sub-skills/pixel-deck` | 怎么一步步讲给别人听 | `<slug>-pixel-deck.html`：动画幻灯片（另有每页 PNG、`deck.pdf`） |
 | `archify` | `sub-skills/archify` | 结论是什么，为什么 | `<slug>-archify.html`：结论先行的一页式讲解 |
 | `visual-explainer` | `sub-skills/visual-explainer` | 各个环节怎样串起来，差别在哪里 | `<slug>-visual-explainer.html`：以图为主的一页图解，文字只作说明 |
+
+每一份产物都配一份概念报告（`<slug>-<分支>-terms.html`），由同一个子 skill 生成，专门解释这次讲解里涉及的特殊概念和专有名词。读者在主产物里遇到看不懂的词，就到概念报告里查。
 
 ## 先定范围
 
@@ -72,6 +74,9 @@ node <本 skill 目录>/scripts/init-run.mjs --slug <slug> --topic "<主题>" [-
 ├── <slug>-pixel-deck.html         ┐
 ├── <slug>-archify.html            │ 三份最终产物：名字不同，
 ├── <slug>-visual-explainer.html    ┘ 放在同一层，每份都是 HTML
+├── <slug>-pixel-deck-terms.html         ┐
+├── <slug>-archify-terms.html            │ 三份概念报告：每个子 skill 用自己的方式
+├── <slug>-visual-explainer.html     ┘ 解释讲解里的术语，同样是 HTML
 ├── <slug>-archify.delivery.json   archify 的交付回执，和它的页面放在一起
 ├── pixel-deck/              pixel-deck 分支的工作目录（shots/）
 ├── archify/                 archify 分支的工作目录（草稿、receipt）
@@ -86,9 +91,9 @@ node <本 skill 目录>/scripts/init-run.mjs --slug <slug> --topic "<主题>" [-
 |---|---|
 | 主题、读者 | 读者已经懂什么、不懂什么。它决定三份产物的深浅 |
 | 一句话结论 | 整篇只服务这一句 |
-| 关键结论 3 到 6 条 | 每条带证据：`文件:行号`、资料的出处，或者明确写「未核实」 |
-| 讲解顺序 5 到 8 步 | 幻灯片按它排，讲解页按它分面板 |
-| 术语表 | 每个术语一句人话，加上源码里的名字 |
+| 关键结论 | 把讲清这个主题所需要的结论都列出来，不设条数的上下限。每条带证据：`文件:行号`、资料的出处，或者明确写「未核实」 |
+| 讲解顺序 | 按读者理解所需的先后排列，需要几步就写几步，不设上限。幻灯片按它排，讲解页按它分面板 |
+| 术语表 | 讲解中出现的特殊概念和专有名词。每个词先写一句人话解释，再写源码或资料里的原名，并说明这个主题为什么需要它。三份概念报告都从这张表出发 |
 | 语料 | 有仓库就写它的路径，并写明这次只讲其中的哪一部分 |
 | 三路各自的侧重 | 哪些内容适合讲，哪些适合演示，哪条流程或对比适合画成图解 |
 | 没核实的 | 假设、推断、没找到证据的说法，单独列出 |
@@ -101,7 +106,11 @@ node <本 skill 目录>/scripts/init-run.mjs --slug <slug> --topic "<主题>" [-
 
 每一路成功后输出的是这一份的结果，不是最终答复，写明四件事：用的是哪个子 skill，HTML 文件的绝对路径，它包含什么，它是怎么验证的。某一路失败时，同样先用一两句说明失败的是哪一路、原因是什么，再继续下一路。三路都做完之后才给最终答复。
 
-每一个子 skill 的结果都必须是一个 HTML 文件，写在它指定的最终路径上。PDF、PNG、SVG 和 Markdown 都不能代替它，它们只是检查时的附带产物。子 skill 的默认做法若不是 HTML，提示词里已经要求改成 HTML：archify 为项目 README 默认交付静态 SVG，pixel-deck 另外生成 PDF，visual-explainer 可以另给 Markdown 伴生文件。
+每个子 skill 分两次任务。第一次是主产物，成功后输出它的结果。第二次是概念报告：把 `references/term-report-prompts.md` 里对应的提示词发给同一个子 skill（宿主支持接着原来的对话，就继续那段对话；不支持，就新开一个子 agent），让它用同样的方式，把这次讲解涉及的特殊概念和专有名词逐个解释一遍，写成第二个 HTML。概念报告成功后同样输出它的结果，然后才轮到下一个子 skill。主产物失败的一路不做概念报告。
+
+解释哪些词，以简报的术语表为准；主产物里还出现了术语表之外的特殊概念或专有名词，子 agent 会补进概念报告，并在汇报里列出补了哪些。
+
+每一个子 skill 的结果都是两个 HTML 文件：主产物和概念报告，各自写在指定的最终路径上。PDF、PNG、SVG 和 Markdown 都不能代替它们，它们只是检查时的附带产物。子 skill 的默认做法若不是 HTML，提示词里已经要求改成 HTML：archify 为项目 README 默认交付静态 SVG，pixel-deck 另外生成 PDF，visual-explainer 可以另给 Markdown 伴生文件。
 
 把 `references/dispatch-prompts.md` 里本次要做的几条提示词按上面的顺序填好。子 agent 要能读写文件、能运行命令：选宿主里的通用类型（Claude Code 里是 `general-purpose`；只读的 Explore 类型写不了文件，哪一路都做不成）。
 
@@ -116,13 +125,15 @@ archify 和 pixel-deck 的提示词末尾各有一小节「已经踩过的规则
 - 结尾规定统一的汇报格式：产物路径、包含什么、怎么验证的、没做到的。
 - 告诉它不要向用户提问。
 
+`references/term-report-prompts.md` 里的三条提示词也遵守上面的设计。
+
 宿主不能派发子 agent 时，由你自己按同样的顺序逐路执行：每一路开始前先完整读取对应的 skill，每一路做完同样先输出它的结果，并在交付时说明这次没有使用子 agent。
 
 ### 4. 收尾
 
-1. 每一路回来后，立刻把它的汇报填进 `manifest.json` 里对应的条目：`status` 填 `ok` 或 `failed`；`summary`、`verified`、`missing` 各写一两句；`extras` 列出可以额外链接的文件，每一项写 `label` 和相对输出目录的 `file`，例如幻灯片的 PDF。`conclusion` 填简报里的一句话结论。
-2. 三路都做完后，运行 `node <本 skill 目录>/scripts/build-index.mjs <输出目录>`。它是「每个子 skill 都生成了 HTML」的最后一道检查：除「未要求」的分支外，每一个分支都要以一个 HTML 文件收尾，文件存在、大小合理、是带 `<html>` 和 `<body>` 的完整文档。没运行的、失败的和产物不是 HTML 的分支都会让它以非 0 退出，并列出是哪一路。它同时写出 `index.html`。
-3. 对照各路汇报和简报。把简报里的关键结论逐条在三份产物里核对：讲解页、幻灯片和图解里的数字、阈值、名称要和简报一致。两路对同一个事实给出不同的数字时，回到证据判定谁对，只让错的那一路重做，然后重新生成汇总页。能接着原来的对话让它改，就发消息；不能，就带着它的汇报新开一个子 agent。
+1. 每一路回来后，立刻把它的汇报填进 `manifest.json` 里对应的条目：`status` 填 `ok` 或 `failed`；`summary` 写主产物包含什么，`termsSummary` 写概念报告解释了哪些词；`verified`、`missing` 各写一两句；`extras` 列出可以额外链接的文件，每一项写 `label` 和相对输出目录的 `file`，例如幻灯片的 PDF。`conclusion` 填简报里的一句话结论。
+2. 三路都做完后，运行 `node <本 skill 目录>/scripts/build-index.mjs <输出目录>`。它是「每个子 skill 都生成了 HTML」的最后一道检查：除「未要求」的分支外，每一个分支都要以两个 HTML 文件收尾，即主产物和概念报告，每一个都要存在、大小合理、是带 `<html>` 和 `<body>` 的完整文档。没运行的、失败的，以及两个文件里任何一个缺失或不完整的分支，都会让它以非 0 退出，并列出是哪一路、缺的是哪一个。它同时写出 `index.html`。
+3. 对照各路汇报和简报。把简报里的关键结论逐条在三份产物里核对：讲解页、幻灯片和图解里的数字、阈值、名称要和简报一致；概念报告对术语的解释要和简报的术语表一致，同一个词在几份产物里的说法不能不同。两路对同一个事实给出不同的数字时，回到证据判定谁对，只让错的那一路重做，然后重新生成汇总页。能接着原来的对话让它改，就发消息；不能，就带着它的汇报新开一个子 agent。
 
 标成 `skipped` 的分支不需要汇报，汇总页上只显示「未要求」，不算失败。
 
@@ -130,7 +141,7 @@ archify 和 pixel-deck 的提示词末尾各有一小节「已经踩过的规则
 
 ### 5. 交付
 
-用用户的语言回复。最终答复里仍然要列出全部三份，因为中途输出的结果可能已经被后面的内容挤出视线。先给汇总页的链接，再三份产物各一行：它是什么，适合谁看，是怎么验证的。然后单列「没做到的」：没生成的分支、只对某一条路径成立的简化、没有证据的说法。链接一律用绝对路径，路径里有空格时用 `<...>` 包住，不用 `file://`。
+用用户的语言回复。最终答复里仍然要列出全部三份，因为中途输出的结果可能已经被后面的内容挤出视线。先给汇总页的链接，再三份产物各一行：它是什么，适合谁看，是怎么验证的，每一行都带上它的概念报告的链接。然后单列「没做到的」：没生成的产物或概念报告、只对某一条路径成立的简化、没有证据的说法。链接一律用绝对路径，路径里有空格时用 `<...>` 包住，不用 `file://`。
 
 第 0 步更新了子 skill，或者有子 skill 没能核对、因为本地改动被跳过时，在这里交代一句。输出目录落在 git 工作树里时，提醒一句它出现在工作区改动中。archify 的 receipt 如果要求显示更新提示，在回复末尾保留一条。不要复述命令、修复轮次和检查清单，这些留在 receipt 和 `manifest.json` 里。
 
@@ -165,6 +176,7 @@ archify 和 pixel-deck 的提示词末尾各有一小节「已经踩过的规则
 | `package.json` | 本 skill 自己的依赖清单，目前只有 visual-explainer 检查页面用的 `playwright-core` |
 | `scripts/update-sub-skills.selftest.sh` | 改过 `update-sub-skills.mjs` 之后运行，用临时仓库把每条路径走一遍 |
 | `references/dispatch-prompts.md` | 第 3 步，发起子 agent 之前 |
+| `references/term-report-prompts.md` | 第 3 步，每个子 skill 的主产物完成之后 |
 | `scripts/init-run.mjs` | 第 1 步，建目录 |
 | `scripts/build-index.mjs` | 第 4 步，核对产物并生成汇总页 |
 | `sub-skills/sources.json` | 子 skill 的来源：仓库、分支、目录。要更换来源时改它 |
