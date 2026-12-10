@@ -16,10 +16,5 @@
     "peers": [
       "playwright-core"
     ]
-  },
-  "anatomy": {
-    "repo": "https://github.com/wheresryan22/anatomy.git",
-    "ref": "main",
-    "path": "."
   }
 }

@@ -1,6 +1,6 @@
-# 四个子 agent 的提示词
+# 三个子 agent 的提示词
 
-把 `{{…}}` 换成实际值后，整段作为子 agent 的任务发出。四个子 agent 互不相识，也不共享你的上下文，所以每条提示词都要带上它需要的全部信息。四条提示词有意重复了共同的部分：拼装「公共开头 + 分支内容」容易漏掉某一句，重复不会。
+把 `{{…}}` 换成实际值后，整段作为子 agent 的任务发出。三个子 agent 互不相识，也不共享你的上下文，所以每条提示词都要带上它需要的全部信息。三条提示词有意重复了共同的部分：拼装「公共开头 + 分支内容」容易漏掉某一句，重复不会。
 
 ## 占位符
 
@@ -20,12 +20,11 @@
 | pixel-deck | `{{OUT}}/pixel-deck` | `{{OUT}}/<slug>-pixel-deck.html` |
 | archify | `{{OUT}}/archify` | `{{OUT}}/<slug>-archify.html` |
 | visual-explainer | `{{OUT}}/visual-explainer` | `{{OUT}}/<slug>-visual-explainer.html` |
-| anatomy | `{{OUT}}/anatomy` | `{{OUT}}/<slug>-anatomy.html` |
 
 ## A. pixel-deck：动画幻灯片
 
 ```
-你在为「{{TOPIC}}」制作四份讲解产物中的一份：像素风的动画幻灯片。四份产物共用一份简报，你只负责这一份。
+你在为「{{TOPIC}}」制作三份讲解产物中的一份：像素风的动画幻灯片。三份产物共用一份简报，你只负责这一份。
 
 先完整读取并遵守 {{SUB_SKILLS}}/pixel-deck/SKILL.md 和同目录下的 references/style.md。pixel-deck 是本 skill 的子 skill，没有单独注册，所以只能按这个路径读取。版式、场景 API、风格规则和检查清单都以 pixel-deck 为准。
 
@@ -65,7 +64,7 @@
 ## B. archify：一页式讲解页
 
 ```
-你在为「{{TOPIC}}」制作四份讲解产物中的一份：结论先行的一页式讲解页。四份产物共用一份简报，你只负责这一份。
+你在为「{{TOPIC}}」制作三份讲解产物中的一份：结论先行的一页式讲解页。三份产物共用一份简报，你只负责这一份。
 
 先完整读取并遵守 {{SUB_SKILLS}}/archify/SKILL.md，以及它要求 Explainer 模式读的 references（至少包括同目录下的 references/explainer-authoring.md）。archify 是本 skill 的子 skill，没有单独注册，所以只能按这个路径读取。页面怎么写、门禁怎么过，都以 archify 为准。
 
@@ -103,7 +102,7 @@
 ## C. visual-explainer：图解页面
 
 ```
-你在为「{{TOPIC}}」制作四份讲解产物中的一份：一页以图为主的图解。读者用眼睛扫一遍就懂，文字只作说明。四份产物共用一份简报，你只负责这一份。
+你在为「{{TOPIC}}」制作三份讲解产物中的一份：一页以图为主的图解。读者用眼睛扫一遍就懂，文字只作说明。三份产物共用一份简报，你只负责这一份。
 
 先完整读取并遵守 {{SUB_SKILLS}}/visual-explainer/SKILL.md。写页面之前必须读同目录下的 references/style-guide.md，并按它指向的 references/kit.md、references/diagrams.md、references/motion.md 选用图的种类。visual-explainer 是本 skill 的子 skill，没有单独注册，所以只能按这个路径读取。页面怎样写、怎样检查，都以 visual-explainer 为准。
 
@@ -133,46 +132,4 @@
 2. 页面包含什么：标题一句话，以及每张图各讲什么论点（一行一张）
 3. 怎么验证的：最后一次渲染的输出，是否看过缩略图
 4. 没做到的：与简报不一致的地方，没有画成图而改用文字的内容，浏览器检查是否被跳过，其他限制
-```
-
-## D. anatomy：会动的机器图
-
-```
-你在为「{{TOPIC}}」制作四份讲解产物中的一份：一台会动的等轴测机器图。读者操作这台机器，就看到机制怎样运转。四份产物共用一份简报，你只负责这一份。
-
-先完整读取并遵守 {{SUB_SKILLS}}/anatomy/SKILL.md，以及它要求在设计之前读的 references（至少包括同目录下的 references/craft.md），做完之后按同目录下的 references/verify.md 自检。anatomy 是本 skill 的子 skill，没有单独注册，所以只能按这个路径读取。机器怎样造、做成什么样才算合格，都以 anatomy 为准。
-
-输入
-- 共享简报：{{BRIEF}}。先读它。要演示的是哪一个机制、它里面有哪些角色、每个数字是多少，都以简报为准；你读代码或资料后发现与简报不符，不要自行改口，写进汇报。
-- 语料：{{CORPUS}}。只读，不要往里写任何文件。
-- 你的工作目录：{{OUT}}/anatomy。脚本和中间文件都放在这里。
-- 最终页面：{{FINAL}}
-- 语言：{{LANG}}
-
-要求
-- 最终产物必须是写到 {{FINAL}} 的 HTML 页面，不要只交付一个单独的 SVG 文件。
-- 规模按 anatomy 的分档定为 Figure：只演示简报里的一个机制，40 到 80 个零件，不使用 WebGL，也不做 3D。这一项由这里决定，不要向用户询问规模或耗时。
-- 先写映射表：机制里的每个角色对应机器上的哪个零件。对应不上的角色交给正文，不要为它造没有用处的零件。
-- 以 {{SUB_SKILLS}}/anatomy/examples/ 里最接近的一个示例为起点，把它的 build.mjs 复制到你的工作目录再修改。示例用相对路径引用绘图库，并且默认把页面写在脚本旁边，这两处都要改：引用改成 {{SUB_SKILLS}}/anatomy/ 下文件的绝对路径，输出改成 {{FINAL}}。
-- 不要往 {{SUB_SKILLS}}/anatomy 里写任何文件，也不要修改其中的文件。
-- 图上的每个读数都来自同一个模型。把机制里的算法或公式写成一个小的纯函数模块，读数、零件的运动和图注都调用它，照搬源码里的整数除法和移位，不要手算。
-- 标题、操作提示和读数用 {{LANG}} 写。图里不写说明文字。
-
-做完之后，用 anatomy 自己的脚本检查，每一张截图都要打开看过：
-  node {{SUB_SKILLS}}/anatomy/scripts/lines.mjs {{FINAL}} --out {{OUT}}/anatomy/shots/lines.png
-    结尾必须是 line ends: 0。
-  node {{SUB_SKILLS}}/anatomy/scripts/capture.mjs {{FINAL}} --out {{OUT}}/anatomy/shots/desktop.png
-  node {{SUB_SKILLS}}/anatomy/scripts/capture.mjs {{FINAL}} --out {{OUT}}/anatomy/shots/phone.png --width 390
-  node {{SUB_SKILLS}}/anatomy/scripts/capture.mjs {{FINAL}} --out {{OUT}}/anatomy/shots/motion.png --times 1200,2400,3600
-  node {{SUB_SKILLS}}/anatomy/scripts/capture.mjs {{FINAL}} --out {{OUT}}/anatomy/shots/hover.png --hover 0.7,0.5
-  第一条命令之前先建好 {{OUT}}/anatomy/shots 目录。390 像素宽时零件还要认得出来；运动过程的几张截图里，零件不能跑到不该去的位置。
-- 图里有管道、线缆或圆形零件时，再按 anatomy 的说明运行它的几何审计，并以 audit passed 结尾。
-
-不要向用户提问。拿不准的地方按简报的判断走，并写进汇报的最后一项。
-
-完成后只回复下面四项，不要粘贴文件内容：
-1. 产物的绝对路径
-2. 这台机器是什么：一句话说什么在动、这个动作代表机制里的哪一步；角色到零件的映射；零件总数
-3. 怎么验证的：线条检查的结果，看过的截图，几何审计是否运行及结果
-4. 没做到的：与简报不一致的地方，没有对应到零件的角色，为了看得清而缩小或简化的地方，其他限制
 ```

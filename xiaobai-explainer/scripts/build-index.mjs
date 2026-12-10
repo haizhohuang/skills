@@ -17,7 +17,6 @@ const TEXT = {
     status: { ok: "已生成", problem: "有问题", failed: "未生成", skipped: "未要求", pending: "未运行" },
     use: {
       archify: "想弄清结论和理由时，读这一页。",
-      anatomy: "想亲眼看机制怎样运转时，操作这一台机器：拖动它的零件，看读数怎样跟着变。",
       "pixel-deck": "要讲给别人听时，用这一套。方向键翻页；字体从 Google Fonts 加载，离线时回退为系统字体。",
       "visual-explainer": "想用眼睛扫一遍就懂时，看这一页：每张图讲一个论点，文字只作说明。字体从 Google Fonts 加载，离线时回退为系统字体。",
     },
@@ -28,7 +27,7 @@ const TEXT = {
     none: "无",
     notVerified: "未验证",
     meta: (m) => `生成于 ${new Date(m.createdAt).toLocaleString("zh-CN")} · 语料：${m.corpus ?? "无（按主题调研）"}`,
-    footer: "由 xiaobai-explainer 汇总 · archify · anatomy · pixel-deck · visual-explainer",
+    footer: "由 xiaobai-explainer 汇总 · archify · pixel-deck · visual-explaminer",
     missingFile: "产物文件不存在",
     tooSmall: (n) => `产物只有 ${n} 字节，疑似空壳`,
     notHtml: "产物不是完整的 HTML 文档（缺少 <html> 或 <body>）",
@@ -41,7 +40,6 @@ const TEXT = {
     status: { ok: "Ready", problem: "Problem", failed: "Not produced", skipped: "Not requested", pending: "Never run" },
     use: {
       archify: "Read this page for the conclusion and the reasoning.",
-      anatomy: "To watch the mechanism work, operate this machine: drag its parts and watch the readout follow.",
       "pixel-deck": "Present with this deck; arrow keys move between slides. Fonts load from Google Fonts and fall back to system fonts offline.",
       "visual-explainer": "To take it in at a glance, read this page: each figure carries one claim and the words only label it. Fonts load from Google Fonts and fall back to system fonts offline.",
     },
@@ -52,7 +50,7 @@ const TEXT = {
     none: "none",
     notVerified: "not verified",
     meta: (m) => `Created ${new Date(m.createdAt).toLocaleString("en")} · corpus: ${m.corpus ?? "none (researched from the topic)"}`,
-    footer: "Assembled by xiaobai-explainer · archify · anatomy · pixel-deck · visual-explainer",
+    footer: "Assembled by xiaobai-explainer · archify · pixel-deck · visual-explaminer",
     missingFile: "the output file does not exist",
     tooSmall: (n) => `the output is only ${n} bytes`,
     notHtml: "the output is not a complete HTML document (<html> or <body> is missing)",
