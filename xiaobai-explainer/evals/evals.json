@@ -1,25 +1,25 @@
 {
   "skill_name": "xiaobai-explainer",
-  "notes": "These evals exercise the orchestrator end to end for its current layout: one sub-skill (pixel-deck) that runs as two tasks in order, the main deck and then its term report, each reported as soon as it succeeds, and the branch must end in two HTML files. Eval 1 is the common case (a repository is given); eval 2 has no repository, so every number in the brief needs a public source; eval 3 gives a plain folder rather than a git repository and narrows the scope; eval 4 names the format without naming the skill. The sub-skill lives in xiaobai-explainer/sub-skills/, so the eval prompts point there. History: the records in xiaobai-explainer-workspace/ come from earlier layouts (a sibling-skills layout with graphify, then four branches with anatomy, then three branches with archify and visual-explainer); all of those sub-skills have since been removed, so those records show outputs this skill no longer produces. Eval 1 was last run by hand on 2026-12-09 through the serial fallback under the three-branch layout, before the per-result reporting, the HTML gate and the term-report step existed; it has not been rerun. The two-file HTML gate in build-index.mjs has only been checked mechanically (six valid files under the old layout, then a missing and a broken term report). No eval has been run with real sub-agents. Evals 2, 3 and 4 have not been run.",
+  "notes": "These evals exercise the orchestrator end to end for its current layout: pixel-deck is the only sub-skill; a run explains one topic through one or more features, each ending in a deck and a term deck (two HTML files), built one feature at a time and reported as soon as each deck succeeds. When a repository is given, every directory, tool, header and documented feature of it must be mapped to a feature (the inventory), so nothing is left out; every term is verified online where possible and may take several slides; a question-and-answer deck with ten common questions closes the run after every feature deck; all text uses the system font, not the pixel font. Eval 1 is the repository case that motivated the per-feature layout (a single narrative deck left tools such as gif2webp and img2webp unexplained). Eval 2 has no repository, so the topic is the only feature and every number needs a public source. Eval 3 gives a plain folder and asks for a subset of its features. Eval 4 names the format without naming the skill. The sub-skill lives in xiaobai-explainer/sub-skills/, so the eval prompts point there. History: the records in xiaobai-explainer-workspace/ come from earlier layouts (graphify, anatomy, archify and visual-explainer have all been removed) and show outputs this skill no longer produces. A real run of the single-deck layout on the libwebp repository (2026-12-14, another session) produced one 19-slide deck and one 60-slide term deck and left gif2webp, img2webp, extras/, imageio/ and webp_js/ unexplained; that run is what eval 1 now checks against. The gates in build-index.mjs have only been checked mechanically. No eval has been run with real sub-agents, and none of these four prompts has been run under the current layout.",
   "evals": [
     {
       "id": 1,
-      "prompt": "帮我把 ./xiaobai-explainer/sub-skills/pixel-deck 这个 skill 讲清楚：它怎样把一张幻灯片演成动画。做成一套幻灯片。",
-      "expected_output": "先运行 update-sub-skills.mjs 核对 pixel-deck，再运行 init-run.mjs，写出 brief.md：关键结论逐条带 pixel-deck 源码的「文件:行号」，讲解顺序按场景初始化、时间轴推进、画面冻结来排，术语表列出 SCENES、tag()、pbox()、sprite() 这类词。子 agent 按主产物的提示词从 template/deck.html 复制出 <slug>-pixel-deck.html，张数与讲解顺序一致，没有固定的张数限制；shoot 报告 0 个问题，附每页 PNG 和 deck.pdf，子 agent 看过每张截图。主产物一完成就输出它的结果（子 skill 名称、HTML 的绝对路径、内容、验证方式）。接着同一个子 agent 做术语幻灯片 <slug>-pixel-deck-terms.html：术语表里的词逐个一张，顺序与它们在主产物里第一次出现的顺序一致，每个词说明它是什么、为什么这个主题需要它、在主产物的哪一步出现；完成后同样输出结果。运行目录里有 index.html、brief.md、manifest.json 和这两个 HTML 文件，build-index 退出码为 0。两套幻灯片对同一事实的说法一致。sub-skills/ 下没有任何文件被修改。",
+      "prompt": "/xiaobai-explainer 帮我讲解一下这个 libwebp 仓库，仓库在 ./libwebp。",
+      "expected_output": "先运行 update-sub-skills.mjs，再运行 init-run.mjs --corpus。仓库简报 brief.md 列出 libwebp 的全部目录（src/enc、src/dec、src/demux、src/mux、src/dsp、src/utils、sharpyuv、imageio、extras、webp_js 等）、examples/ 下的全部工具（cwebp、dwebp、gif2webp、img2webp、webpmux、vwebp、webpinfo、anim_dump 等）和公开头文件，并有一张「目录、工具或头文件 → 功能」的对应表，每一行都填了功能。功能按依赖顺序登记，第一个是总览；之后每个功能各有一份 features/<id>/brief.md，关键结论带「文件:行号」，术语表的每个词带源码位置，能查到的还带网上来源（来源名、网址、一句话），查不到的标「未核实」。覆盖清单（--inventory）登记了对应表里的全部名字。每个功能按顺序做两套幻灯片：主产物完成就输出结果，术语幻灯片完成再输出结果；gif2webp 和 img2webp 至少在一个功能里被讲到。两套幻灯片的全部文字（含数字和字母）用系统字体：页面里没有 Google Fonts 的 <link>，:root 的 --px、--label、--sans 是同一套系统字体栈。术语幻灯片里一个概念一到四张，带来源名和网址，未核实的写明「未核实」。运行目录里有 index.html、brief.md、manifest.json、每个功能的两个 HTML 文件；build-index 退出码为 0；sub-skills/ 下没有任何文件被修改，libwebp 源码目录没有被写入。 全部功能的幻灯片之后，再做一套问答幻灯片 <slug>-qa-pixel-deck.html：十个常见问题来自网上搜索（官方 FAQ、问答社区、issue 等）和自己对内容的归类，写在 qa/brief.md 里；封面、目录，每个问题一张问题页加一到三张回答页，答案带源码位置或网上来源，最后一个答案页链接到对应功能的幻灯片；全部文字用系统字体。问答幻灯片在所有功能的幻灯片和术语幻灯片都输出之后才制作，汇总页的最后一行是它。",
       "files": [
-        "xiaobai-explainer/sub-skills/pixel-deck/"
+        "libwebp/"
       ]
     },
     {
       "id": 2,
       "prompt": "团队新同事问 TCP 三次握手为什么不能是两次，做个讲解给他看。我没有现成的代码仓库。",
-      "expected_output": "运行目录里 manifest.json 的 corpus 为 null。brief.md 的每条结论都注明公开资料的出处，没有出处的数字不写成事实。幻灯片围绕「为什么两次不够」展开，握手的三步用会动的场景演示。术语幻灯片解释 SYN、SYN-ACK、ACK、序列号这类术语，解释与简报的术语表一致。交付回复里说明两套幻灯片依据的都是注明出处的公开资料。",
+      "expected_output": "init-run.mjs 不带 --corpus，清单里只有一个功能，也就是主题本身，两个 HTML 文件命名为 <slug>-pixel-deck.html 和 <slug>-pixel-deck-terms.html。brief.md 的每条结论都注明公开资料的出处（来源名和网址），没有出处的数字不写成事实。幻灯片围绕「为什么两次不够」展开，握手的三步用会动的场景演示。术语幻灯片解释 SYN、SYN-ACK、ACK、序列号这类术语，每个概念带网上来源（例如 RFC 793 或官方文档），简单的概念一两张，复杂的可以到四张。全部文字用系统字体。交付回复里说明两套幻灯片依据的都是注明出处的公开资料。 全部功能的幻灯片之后，再做一套问答幻灯片 <slug>-qa-pixel-deck.html：十个常见问题来自网上搜索（官方 FAQ、问答社区、issue 等）和自己对内容的归类，写在 qa/brief.md 里；封面、目录，每个问题一张问题页加一到三张回答页，答案带源码位置或网上来源，最后一个答案页链接到对应功能的幻灯片；全部文字用系统字体。 问题围绕三次握手为什么不是两次或四次、SYN 洪泛、为什么要有 TIME_WAIT 这类常见疑问。",
       "files": []
     },
     {
       "id": 3,
-      "prompt": "把 xiaobai-explainer 这个 skill 的三个脚本是怎样配合的讲清楚，做成一套幻灯片。材料在 ./xiaobai-explainer/scripts，只讲这三个脚本，不要讲 sub-skills 里的内容。",
-      "expected_output": "语料是一个普通文件夹而不是 git 仓库，init-run.mjs 用 --corpus 记下它的绝对路径。brief.md 写明这次只讲 scripts/ 下的三个脚本，证据写成「文件:行号」，不涉及 sub-skills/。运行过程中 scripts/ 里没有新增或改动的文件。幻灯片讲清更新子 skill、建目录、汇总这三步怎样衔接；术语幻灯片解释 ls-remote、稀疏检出、manifest、HTML 门禁这类词。两个 HTML 文件都存在，build-index 退出码为 0。",
+      "prompt": "把 xiaobai-explainer 这个 skill 的三个脚本讲清楚，做成幻灯片。材料在 ./xiaobai-explainer/scripts，只讲 init-run.mjs 和 build-index.mjs，update-sub-skills.mjs 不用讲。",
+      "expected_output": "语料是一个普通文件夹而不是 git 仓库。仓库简报列出 scripts/ 下的三个脚本并各归一个功能；用户点名了其中两个，所以 init-run 和 build-index 两个功能照常制作，update-sub-skills 的功能在清单里标为 skipped，汇总页上显示「未要求」，build-index 退出码为 0，覆盖清单里的 update-sub-skills.mjs 归到这个未要求的功能。运行过程中 scripts/ 里没有新增或改动的文件。两个功能各有主产物和术语幻灯片，共四个 HTML 文件；术语幻灯片解释 ls-remote 之外属于这两个脚本的词，例如清单、HTML 门禁，带网上来源或标「未核实」。全部文字用系统字体。 全部功能的幻灯片之后，再做一套问答幻灯片 <slug>-qa-pixel-deck.html：十个常见问题来自网上搜索（官方 FAQ、问答社区、issue 等）和自己对内容的归类，写在 qa/brief.md 里；封面、目录，每个问题一张问题页加一到三张回答页，答案带源码位置或网上来源，最后一个答案页链接到对应功能的幻灯片；全部文字用系统字体。",
       "files": [
         "xiaobai-explainer/scripts/"
       ]
@@ -27,7 +27,7 @@
     {
       "id": 4,
       "prompt": "给下周的分享做一套像素风的动画幻灯片，讲清楚 CDN 的缓存命中和未命中有什么区别。",
-      "expected_output": "用户没有点名 skill，仍然运行完整的流程。简报仍然要写，因为幻灯片的论点和数字以它为准。运行目录里有 <slug>-pixel-deck.html、每页 PNG、deck.pdf，以及术语幻灯片 <slug>-pixel-deck-terms.html；清单里只有 pixel-deck 这一个分支，状态为 ok，build-index 退出码为 0。交付回复里先给汇总页的链接，再列出两套幻灯片，不出现讲解页或图解页面的链接。",
+      "expected_output": "用户没有点名 skill，仍然运行完整的流程。清单里只有主题这一个功能。简报仍然要写，因为幻灯片的论点和数字以它为准；关于 CDN 在仓库之外的事实带网上来源。运行目录里有 <slug>-pixel-deck.html、每页 PNG、deck.pdf，以及术语幻灯片 <slug>-pixel-deck-terms.html；build-index 退出码为 0。页面里没有 Google Fonts 的 <link>，全部文字用系统字体。交付回复里先给汇总页的链接，再列出两套幻灯片，不出现讲解页或图解页面的链接。 全部功能的幻灯片之后，再做一套问答幻灯片 <slug>-qa-pixel-deck.html：十个常见问题来自网上搜索（官方 FAQ、问答社区、issue 等）和自己对内容的归类，写在 qa/brief.md 里；封面、目录，每个问题一张问题页加一到三张回答页，答案带源码位置或网上来源，最后一个答案页链接到对应功能的幻灯片；全部文字用系统字体。 问题围绕缓存命中与未命中的区别、TTL、怎样刷新缓存这类常见疑问。",
       "files": []
     }
   ]
