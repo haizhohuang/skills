@@ -280,7 +280,7 @@ function cpTree(from, to) {
   }
 }
 
-// copyFileSync keeps the permission bits, which matters for scripts such as archify/bin/*.mjs.
+// copyFileSync keeps the permission bits, which matters for any executable script a sub-skill ships.
 function cpFile(from, to) {
   mkdirSync(dirname(to), { recursive: true });
   copyFileSync(from, to);

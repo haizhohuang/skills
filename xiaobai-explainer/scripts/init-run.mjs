@@ -3,16 +3,17 @@
 //
 // Usage: node init-run.mjs --topic "<topic>" [--slug <slug>] [--corpus <dir>] [--parent <dir>] [--language zh-CN|en]
 //
-// The layout of a run is decided here, once, so the three branch prompts and
+// The layout of a run is decided here, once, so the branch prompts and
 // build-index.mjs never have to agree on it by hand.
 import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // The order the branches are run in, and the order the index page lists them.
-const BRANCHES = ["pixel-deck", "archify", "visual-explainer"];
+// To add a sub-skill, register it in sub-skills/sources.json and add it here.
+const BRANCHES = ["pixel-deck"];
 const LABELS = {
-  zh: { archify: "一页式讲解", "pixel-deck": "动画幻灯片", "visual-explainer": "图解页面" },
-  en: { archify: "One-page explainer", "pixel-deck": "Animated slides", "visual-explainer": "Figure-led page" },
+  zh: { "pixel-deck": "动画幻灯片" },
+  en: { "pixel-deck": "Animated slides" },
 };
 
 const argv = process.argv.slice(2);

@@ -3,22 +3,20 @@
 //
 // Usage: node build-index.mjs <run-dir>
 //
-// Every branch except one the user did not ask for must end in two HTML files: its artifact
-// and its term report. Each must exist, not be a stub and be a real document. A branch that
-// failed or was never run counts the same as one whose files are missing: the run has not
-// produced what was asked for. The index is written in every case, so a partial run still has
-// an honest entry page that says which branch is missing and why.
+// Every branch must end in two HTML files: its artifact and its term report. Each must exist,
+// not be a stub and be a real document. A branch that failed or was never run counts the same
+// as one whose files are missing: the run has not produced what was asked for. The index is
+// written in every case, so a partial run still has an honest entry page that says which
+// file is missing and why.
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const TEXT = {
   zh: {
-    title: "三合一讲解",
+    title: "像素风讲解",
     status: { ok: "已生成", problem: "有问题", failed: "未生成", skipped: "未要求", pending: "未运行" },
     use: {
-      archify: "想弄清结论和理由时，读这一页。",
       "pixel-deck": "要讲给别人听时，用这一套。方向键翻页；字体从 Google Fonts 加载，离线时回退为系统字体。",
-      "visual-explainer": "想用眼睛扫一遍就懂时，看这一页：每张图讲一个论点，文字只作说明。字体从 Google Fonts 加载，离线时回退为系统字体。",
     },
     open: "打开",
     terms: "概念报告",
@@ -30,7 +28,7 @@ const TEXT = {
     none: "无",
     notVerified: "未验证",
     meta: (m) => `生成于 ${new Date(m.createdAt).toLocaleString("zh-CN")} · 语料：${m.corpus ?? "无（按主题调研）"}`,
-    footer: "由 xiaobai-explainer 汇总 · archify · pixel-deck · visual-explainer",
+    footer: "由 xiaobai-explainer 汇总 · pixel-deck",
     missingFile: "文件不存在",
     tooSmall: (n) => `文件只有 ${n} 字节，疑似空壳`,
     notHtml: "文件不是完整的 HTML 文档（缺少 <html> 或 <body>）",
@@ -42,12 +40,10 @@ const TEXT = {
     extraMissing: "附加文件不存在",
   },
   en: {
-    title: "Three explanations",
+    title: "Pixel-art explainer",
     status: { ok: "Ready", problem: "Problem", failed: "Not produced", skipped: "Not requested", pending: "Never run" },
     use: {
-      archify: "Read this page for the conclusion and the reasoning.",
       "pixel-deck": "Present with this deck; arrow keys move between slides. Fonts load from Google Fonts and fall back to system fonts offline.",
-      "visual-explainer": "To take it in at a glance, read this page: each figure carries one claim and the words only label it. Fonts load from Google Fonts and fall back to system fonts offline.",
     },
     open: "Open",
     terms: "Term report",
@@ -59,7 +55,7 @@ const TEXT = {
     none: "none",
     notVerified: "not verified",
     meta: (m) => `Created ${new Date(m.createdAt).toLocaleString("en")} · corpus: ${m.corpus ?? "none (researched from the topic)"}`,
-    footer: "Assembled by xiaobai-explainer · archify · pixel-deck · visual-explainer",
+    footer: "Assembled by xiaobai-explainer · pixel-deck",
     missingFile: "the file does not exist",
     tooSmall: (n) => `the file is only ${n} bytes`,
     notHtml: "the file is not a complete HTML document (<html> or <body> is missing)",
@@ -172,7 +168,7 @@ function render(m, cards) {
     const missing = c.problems.length ? c.problems.map(esc).join("；") : esc(c.missing || "");
     const none = `<span class="none">${T.none}</span>`;
     // A failed branch has no content or verification to speak of; its reason is the point.
-    // A branch the user did not ask for has nothing to report at all.
+    // A branch marked skipped has nothing to report at all.
     const rows = c.status === "skipped" ? "" : c.status === "failed"
       ? `<dt>${T.missing}</dt><dd>${esc(c.missing || "") || none}</dd>`
       : `<dt>${T.summary}</dt><dd>${esc(c.summary || "") || none}</dd>
