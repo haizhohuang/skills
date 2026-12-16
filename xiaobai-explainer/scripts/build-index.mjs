@@ -11,7 +11,9 @@
 // it must belong to a feature, so nothing in the repository is silently left out. The index is
 // written in every case, so a partial run still has an honest entry page that says what is
 // missing and why. The question-and-answer deck that closes the run is held to the same
-// standard for its one HTML file.
+// standard for its one HTML file. No report page may show a code location such as
+// "source/encoder/entropy.cpp:2880" or "第 123 行": the brief keeps those for checking, and a
+// reader cannot open the repository from a slide.
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -39,6 +41,7 @@ const TEXT = {
     missingFile: "文件不存在",
     tooSmall: (n) => `文件只有 ${n} 字节，疑似空壳`,
     notHtml: "文件不是完整的 HTML 文档（缺少 <html> 或 <body>）",
+    codeLocation: (n, example) => `页面上有 ${n} 处代码位置标注，例如「${example}」；报告里不写文件名和行号`,
     noTermsFile: "清单里没有登记术语幻灯片的文件名",
     noQaFile: "清单里没有登记问答幻灯片的文件名",
     mainPrefix: "主产物：",
@@ -74,6 +77,7 @@ const TEXT = {
     missingFile: "the file does not exist",
     tooSmall: (n) => `the file is only ${n} bytes`,
     notHtml: "the file is not a complete HTML document (<html> or <body> is missing)",
+    codeLocation: (n, example) => `the page shows ${n} code location(s), for example "${example}"; reports carry no file names or line numbers`,
     noTermsFile: "the manifest names no term deck file",
     noQaFile: "the manifest names no Q&A deck file",
     mainPrefix: "deck: ",
@@ -89,6 +93,8 @@ const TEXT = {
 };
 
 const dir = resolve(process.argv[2] ?? ".");
+// Code locations a report page must not show, such as "source/encoder/entropy.cpp:2880" or "第 123 行".
+const CODE_LOCATION = /[A-Za-z0-9_./\\-]+\.(?:cpp|cc|c|h|hpp|hh|txt|rst|md|sh|py|mjs|js|cmake|json|java|rs|go|ts|yaml|yml)\s*(?::\d+|：\d+)|第\s*\d+\s*行/g;
 const manifestPath = join(dir, "manifest.json");
 if (!existsSync(manifestPath)) {
   console.error(`no manifest.json in ${dir}`);
@@ -172,7 +178,8 @@ if (inventory.length) {
   }
 }
 
-// One required HTML file: it exists, is not a stub and is a real document.
+// One required HTML file: it exists, is not a stub, is a real document and shows no code
+// location in its visible text.
 function checkHtml(name) {
   const path = join(dir, name);
   const problems = [];
@@ -182,8 +189,22 @@ function checkHtml(name) {
     size = statSync(path).size;
     if (size < 1024) problems.push(T.tooSmall(size));
     else if (!looksLikeHtml(path)) problems.push(T.notHtml);
+    else {
+      const located = codeLocations(path);
+      if (located.length) problems.push(T.codeLocation(located.length, located[0]));
+    }
   }
   return { ok: problems.length === 0, size, problems };
+}
+
+// Code locations in the text a reader sees. Scripts and styles are left out: the scenes may
+// legitimately name files, and the reader never sees that code.
+function codeLocations(file) {
+  const text = readFileSync(file, "utf8")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+  return [...new Set((text.match(CODE_LOCATION) || []).map((s) => s.trim()))];
 }
 
 writeFileSync(join(dir, "index.html"), render(m, cards, runProblems));
