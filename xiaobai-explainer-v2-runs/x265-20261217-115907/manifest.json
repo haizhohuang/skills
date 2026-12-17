@@ -1,0 +1,30 @@
+{
+  "skill": "xiaobai-explainer-v2",
+  "version": "2.0.0",
+  "slug": "x265",
+  "topic": "x265 的编码器，为什么先把自己压坏的画面解一遍？",
+  "corpus": "/Users/haizhohuang/Project/Multicorewareinc/x265",
+  "language": "zh-CN",
+  "createdAt": "2026-12-17T03:59:07.237Z",
+  "status": "ok",
+  "artifacts": {
+    "brief": "brief.md",
+    "report": "index.html",
+    "deck": "pixel-deck.html",
+    "shots": "shots/"
+  },
+  "pixelDeck": {
+    "repo": "https://github.com/laulauraluo/explainer-decks.git",
+    "ref": "main",
+    "commit": "449561a8a71524e34a4d579bdc65410665da0cf4",
+    "commitDate": "2026-11-24T22:24:26-06:00",
+    "verifiedAt": "2026-12-17T03:59:07.237Z"
+  },
+  "validation": {
+    "report": "ok",
+    "deck": "ok",
+    "slideCount": 12,
+    "checkedAt": "2026-12-17T04:18:45.728Z",
+    "pixelDeckCommit": "449561a8a71524e34a4d579bdc65410665da0cf4"
+  }
+}

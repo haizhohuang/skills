@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · xiaobai-explainer-v2</title>
+<style>
+:root{
+  --paper:#f3e8cf; --paper-2:#ecdfc0; --card:#fff9ea; --card-2:#fbf1d8; --ink:#281b11;
+  --muted:#6b543e; --line:#4a2d1a; --line-soft:#b99d72; --accent:#a33122; --accent-2:#7c2117;
+  --teal:#236554; --teal-soft:#d8eadf; --amber:#bf8a2e; --amber-soft:#f5e2b7; --code:#2b2230;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Segoe UI",sans-serif;
+  --shadow:7px 7px 0 rgba(74,45,26,.16); --radius:3px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.82;
+  background-color:var(--paper);
+  background-image:radial-gradient(rgba(93,59,29,.12) 1.1px, transparent 1.2px),linear-gradient(180deg,#f7eed9 0,#f0e3c7 48%,#f5ecd8 100%);
+  background-size:24px 24px,100% 100%}
+a{color:var(--accent-2);text-decoration-thickness:2px;text-decoration-color:rgba(163,49,34,.28);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:18px;top:18px;background:#fff;padding:10px 14px;z-index:99}
+.topbar{position:fixed;left:0;right:0;top:0;height:5px;background:rgba(74,45,26,.12);z-index:50}
+.topbar i{display:block;height:100%;width:0;background:var(--accent)}
+.wrap{width:min(1240px,calc(100% - 48px));margin:0 auto}
+.hero{padding:76px 0 42px;border-bottom:1px solid var(--line-soft)}
+.eyebrow{font:600 13px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 20px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.6fr);gap:46px;align-items:center}
+h1{font-size:clamp(38px,4.7vw,58px);line-height:1.18;letter-spacing:-.03em;margin:0 0 24px;font-weight:850;max-width:14em}
+.hero .sub{font-size:clamp(18px,1.8vw,23px);line-height:1.65;color:var(--muted);max-width:44em;margin:0 0 26px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font:500 13px/1.45 var(--mono);color:var(--muted)}
+.meta span{padding:5px 10px;border:1px solid var(--line-soft);background:rgba(255,249,234,.48)}
+.hero-art{background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);padding:20px 20px 16px;transform:rotate(1.1deg)}
+.hero-art svg{display:block;width:100%;height:auto}
+.hero-art p{font:500 12px/1.5 var(--mono);color:var(--muted);margin:12px 2px 0}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:12px 18px;border:2px solid var(--line);
+  background:var(--card);box-shadow:4px 4px 0 rgba(74,45,26,.22);font-weight:750;text-decoration:none;color:var(--ink)}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 rgba(74,45,26,.22)}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:56px;align-items:start;padding:12px 0 90px}
+.side{position:sticky;top:34px;padding-top:36px}
+.side h2{font:600 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{display:grid;grid-template-columns:26px 1fr;gap:8px;color:var(--ink);text-decoration:none;padding:7px 6px;
+  font-size:14px;line-height:1.4;border-left:3px solid transparent}
+.side nav a:hover{background:rgba(255,249,234,.65)}
+.side nav a b{font:600 12px/1.5 var(--mono);color:var(--accent)}
+.side nav a.active{border-left-color:var(--accent);background:rgba(255,249,234,.72)}
+.side .toc-note{font-size:12px;line-height:1.65;color:var(--muted);border-top:1px solid var(--line-soft);padding-top:14px;margin-top:20px}
+main{min-width:0;padding-top:36px}
+.section{padding:32px 0 44px;border-bottom:1px dashed var(--line-soft);scroll-margin-top:24px}
+.section:last-child{border-bottom:0}
+.kicker{display:flex;gap:12px;align-items:center;margin:0 0 12px;color:var(--accent);font:650 12px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.kicker::before{content:"";width:30px;height:2px;background:var(--accent)}
+h2{font-size:clamp(29px,3.3vw,43px);line-height:1.26;letter-spacing:-.025em;margin:0 0 18px;font-weight:820;max-width:24ch}
+h3{font-size:24px;line-height:1.4;letter-spacing:-.01em;margin:36px 0 12px}
+h4{font-size:18px;margin:24px 0 8px}
+p{margin:0 0 16px}
+.lead{font-size:21px;line-height:1.75;color:#3e2c1d}
+.muted{color:var(--muted)}
+.small{font-size:14px;line-height:1.65}
+.mono{font-family:var(--mono)}
+code{font:520 .88em/1.45 var(--mono);background:rgba(43,34,48,.08);border:1px solid rgba(43,34,48,.12);padding:2px 5px;border-radius:2px;color:#352839;overflow-wrap:anywhere}
+pre{font:500 13px/1.65 var(--mono);background:#2a201b;color:#f8eddc;padding:20px 22px;overflow:auto;border:2px solid #1d1612;box-shadow:5px 5px 0 rgba(74,45,26,.16);margin:18px 0 22px}
+pre code{background:none;border:0;padding:0;color:inherit}
+.card{background:rgba(255,249,234,.74);border:1.5px solid var(--line-soft);padding:22px 24px;margin:18px 0;box-shadow:3px 3px 0 rgba(74,45,26,.08)}
+.note{border-left:5px solid var(--amber);background:var(--amber-soft);padding:14px 18px;margin:18px 0;font-size:16px}
+.term{background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);padding:20px 22px 16px;margin:24px 0 26px;position:relative}
+.term::before{content:"术语 · 首次出现";position:absolute;top:-11px;left:16px;background:var(--line);color:var(--card);font:600 10px/1 var(--mono);letter-spacing:.08em;padding:4px 7px}
+.term h4{margin:0 0 8px;font-size:22px}
+.term dl{margin:0;display:grid;grid-template-columns:82px 1fr;gap:7px 14px;font-size:16px}
+.term dt{font:650 12px/1.8 var(--mono);color:var(--accent);letter-spacing:.03em}
+.term dd{margin:0}
+.turn{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch;margin:22px 0}
+.turn>div{padding:16px 18px;border:1.5px solid var(--line-soft);background:var(--card-2);font-size:16px}
+.turn>div strong{display:block;font:650 11px/1.4 var(--mono);letter-spacing:.09em;color:var(--muted);margin-bottom:5px}
+.turn .arrow{align-self:center;font:800 28px/1 var(--mono);color:var(--accent);padding:0 2px}
+.turn .is{border-color:var(--teal);background:var(--teal-soft)}
+.turn .is strong{color:var(--teal)}
+.analogy{display:grid;grid-template-columns:86px 1fr;gap:18px;margin:22px 0;padding:18px 20px;background:#fbf3df;border:1px dashed var(--line-soft)}
+.analogy .stamp{font:700 11px/1.5 var(--mono);letter-spacing:.06em;color:var(--accent);border:1.5px solid var(--accent);height:max-content;padding:6px 7px;text-align:center}
+.analogy p{margin:0;font-size:17px}
+.analogy .mapping{font-size:14px;color:var(--muted);margin-top:6px}
+.quote{font-size:24px;line-height:1.55;font-weight:720;letter-spacing:-.015em;border-left:6px solid var(--accent);padding:4px 0 4px 24px;margin:26px 0;color:#392619}
+ul,ol{padding-left:1.35em;margin:10px 0 18px}
+li{margin:6px 0}
+li::marker{color:var(--accent)}
+.path{counter-reset:pc;display:flex;flex-direction:column;gap:0;margin:22px 0}
+.path article{counter-increment:pc;display:grid;grid-template-columns:46px 1fr;gap:16px;padding:0 0 20px;position:relative}
+.path article::before{content:counter(pc);font:700 17px/1 var(--mono);color:var(--card);background:var(--line);width:36px;height:36px;display:grid;place-items:center;z-index:1}
+.path article::after{content:"";position:absolute;left:18px;top:37px;bottom:0;width:2px;background:var(--line-soft)}
+.path article:last-child::after{display:none}
+.path h3{margin:2px 0 6px;font-size:20px}
+.path p{margin:0 0 8px}
+.anchor{font:500 12px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.anchor::before{content:"⌘ ";color:var(--accent)}
+.steps{display:grid;gap:14px;margin:18px 0}
+.step{display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start}
+.step .n{font:700 14px/36px var(--mono);text-align:center;background:var(--amber-soft);border:1.5px solid var(--amber)}
+.step p{margin:0}
+table{width:100%;border-collapse:collapse;margin:18px 0 24px;font-size:15.5px;line-height:1.65;background:rgba(255,249,234,.5)}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border:1px solid var(--line-soft)}
+th{background:rgba(74,45,26,.08);font-size:13px;letter-spacing:.01em}
+tbody tr:nth-child(even){background:rgba(255,249,234,.42)}
+.table-scroll{overflow-x:auto}
+details{border:1.5px solid var(--line-soft);background:rgba(255,249,234,.46);margin:18px 0;padding:0}
+summary{cursor:pointer;padding:13px 17px;font-weight:720;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;color:var(--accent);margin-right:8px;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details .inside{padding:2px 18px 16px}
+.term-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin:20px 0 26px}
+.term-mini{background:var(--card);border:1.5px solid var(--line);padding:15px 16px;box-shadow:3px 3px 0 rgba(74,45,26,.12)}
+.term-mini h4{margin:0 0 8px;font-size:19px}
+.term-mini p{margin:0 0 6px;font-size:14px;line-height:1.62}
+.term-mini p b{font:650 10px/1.4 var(--mono);color:var(--accent);letter-spacing:.04em;display:block;margin-bottom:1px}
+.graph{font:500 13px/1.55 var(--mono);background:#fff9ea;border:1.5px solid var(--line-soft);padding:18px 20px;white-space:pre;overflow:auto;margin:18px 0 22px}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.map>div{border-top:5px solid var(--line);background:rgba(255,249,234,.64);padding:16px 16px 10px;min-width:0}
+.map>div:nth-child(1){border-top-color:var(--accent)}
+.map>div:nth-child(2){border-top-color:var(--amber)}
+.map>div:nth-child(3){border-top-color:var(--line-soft)}
+.map h3{margin:0 0 8px;font-size:17px}
+.map ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.75}
+.flowmap{display:grid;gap:0;margin:22px 0;border:2px solid var(--line);background:rgba(255,249,234,.7);box-shadow:var(--shadow)}
+.flow-row{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;padding:14px 18px;border-bottom:1.5px solid var(--line-soft)}
+.flow-row:last-child{border-bottom:0}
+.flow-row .label{font:650 11px/1.5 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.flow-row strong{display:block;font-size:17px}
+.flow-row small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.flow-row.branch{background:rgba(191,138,46,.11)}
+.flow-row.output{background:rgba(35,101,84,.10)}
+.evidence-list{display:grid;gap:8px;font-size:15px}
+.evidence-list div{padding:9px 12px;border-left:4px solid var(--line-soft);background:rgba(255,249,234,.45)}
+.evidence-list code{font-size:13px}
+.check{display:grid;grid-template-columns:26px 1fr;gap:10px;margin:8px 0}
+.check span:first-child{color:var(--teal);font-weight:900}
+.footer{padding:34px 0 70px;color:var(--muted);font-size:13px}
+.footer b{color:var(--ink)}
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr}.hero-art{max-width:420px}
+  .shell{grid-template-columns:1fr;gap:0}.side{position:relative;top:auto;padding:24px 0 0}
+  .side nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .toc-note{display:none}
+  .term-grid{grid-template-columns:1fr 1fr}.map{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .wrap{width:min(100% - 28px,1240px)}body{font-size:17px}.hero{padding-top:52px}.hero-art{display:none}
+  .side nav{grid-template-columns:1fr}.term dl{grid-template-columns:1fr;gap:2px 0}.term dt{margin-top:8px}
+  .turn{grid-template-columns:1fr}.turn .arrow{transform:rotate(90deg);justify-self:center}.term-grid{grid-template-columns:1fr}
+  .flow-row{grid-template-columns:1fr;gap:3px}.analogy{grid-template-columns:1fr}.analogy .stamp{width:max-content}
+  table{font-size:14px}th,td{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  body{background:#fff;color:#111;font-size:11pt}.topbar,.side,.cta{display:none}
+  .shell{display:block;padding:0}.hero{padding-top:0}.hero-art{display:none}.wrap{width:100%}
+  .section{break-inside:avoid-page;border:0;padding:15pt 0}.term,.card,.analogy,.turn{break-inside:avoid;box-shadow:none}
+  a{color:inherit;text-decoration:none}code,pre{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<div class="topbar" aria-hidden="true"><i id="progress"></i></div>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">xiaobai-explainer-v2 · 单主线讲解 · {{SLUG}}</p>
+    <div class="hero-grid">
+      <div>
+        <h1>{{TITLE}}</h1>
+        <p class="sub">{{SUBTITLE}}</p>
+        <div class="meta"><span>主题：{{TOPIC}}</span><span>语料：{{CORPUS}}</span><span>日期：{{DATE}}</span></div>
+        <a class="cta" href="pixel-deck.html">看这场的动画幻灯片 <span aria-hidden="true">→</span></a>
+      </div>
+      <!-- 这里的图只负责抛出主线意象，不要在这里放完整架构图。完整架构图放在第 7 步之后。 -->
+      <aside class="hero-art" aria-label="开头谜题示意：一张原图绕进了自己的重建结果">
+        <svg viewBox="0 0 360 270" role="img" aria-label="原图、编码器、重建图与下一帧预测组成一个闭环">
+          <rect x="2" y="2" width="356" height="266" fill="#f3e7cb"/>
+          <path d="M0 230h360" stroke="#d9c59e" stroke-width="2" stroke-dasharray="6 7"/>
+          <g font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700" fill="#3b2819">
+            <rect x="34" y="38" width="90" height="58" fill="#fff9ea" stroke="#4a2d1a" stroke-width="2"/>
+            <rect x="46" y="50" width="16" height="16" fill="#93b774"/><rect x="64" y="50" width="20" height="16" fill="#e0b761"/><rect x="86" y="50" width="24" height="16" fill="#b4c9de"/>
+            <rect x="46" y="68" width="22" height="16" fill="#dca467"/><rect x="70" y="68" width="18" height="16" fill="#96b4a7"/><rect x="90" y="68" width="20" height="16" fill="#cda494"/>
+            <text x="34" y="118">原图</text>
+            <rect x="228" y="34" width="104" height="66" fill="#fff9ea" stroke="#4a2d1a" stroke-width="2"/>
+            <rect x="240" y="46" width="18" height="16" fill="#93b774" opacity=".84"/><rect x="260" y="46" width="20" height="16" fill="#e0b761" opacity=".76"/><rect x="282" y="46" width="38" height="16" fill="#b4c9de" opacity=".8"/>
+            <rect x="240" y="64" width="25" height="17" fill="#dca467" opacity=".7"/><rect x="267" y="64" width="19" height="17" fill="#96b4a7" opacity=".82"/><rect x="288" y="64" width="32" height="17" fill="#cda494" opacity=".75"/>
+            <text x="228" y="119">被压坏过的重建图</text>
+          </g>
+          <path d="M130 66 C160 66 171 66 198 66" fill="none" stroke="#a33122" stroke-width="4"/>
+          <path d="M196 58 L210 66 L196 74" fill="none" stroke="#a33122" stroke-width="4"/>
+          <text x="151" y="53" font-size="12" font-family="ui-monospace,Menlo,monospace" fill="#a33122">量化</text>
+          <path d="M278 103 C270 158 110 163 82 111" fill="none" stroke="#236554" stroke-width="4" stroke-dasharray="8 6"/>
+          <path d="M86 108 L78 107 L81 99" fill="none" stroke="#236554" stroke-width="4"/>
+          <text x="124" y="164" font-size="13" font-family="ui-monospace,Menlo,monospace" fill="#236554">下一块拿它当预测起点？</text>
+          <circle cx="80" cy="212" r="31" fill="#fff9ea" stroke="#4a2d1a" stroke-width="2"/>
+          <text x="80" y="209" text-anchor="middle" font-size="18" font-weight="800" fill="#281b11">?</text>
+          <text x="123" y="208" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace" fill="#281b11">编码器手里有原图，</text>
+          <text x="123" y="228" font-size="14" font-weight="700" font-family="ui-monospace,Menlo,monospace" fill="#281b11">为什么答案却要抄「错题」？</text>
+        </svg>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<div class="wrap shell">
+  <aside class="side" aria-label="阅读导航">
+    <h2>这条主线</h2>
+    <nav id="toc">
+      <a href="#brief"><b>0</b><span>侦查与主线选择</span></a>
+      <a href="#hooks"><b>✦</b><span>钩子候选与选定</span></a>
+      <a href="#step-1"><b>1</b><span>开场钩子</span></a>
+      <a href="#step-2"><b>2</b><span>最小朴素模型</span></a>
+      <a href="#step-3"><b>3</b><span>暴露缺口</span></a>
+      <a href="#step-4"><b>4</b><span>关键洞察</span></a>
+      <a href="#step-5"><b>5</b><span>沿主链路走一遍</span></a>
+      <a href="#step-6"><b>6</b><span>拆关键机制</span></a>
+      <a href="#step-7"><b>7</b><span>取舍、边界与闭环</span></a>
+      <a href="#term-map"><b>▤</b><span>术语地图</span></a>
+      <a href="#evidence"><b>✓</b><span>证据与自查</span></a>
+    </nav>
+    <p class="toc-note">先看简报，再跟着一条链走。遇到第一次出现的词，卡片会给出人话、类比、代码锚点和「不这样会怎样」。文末有完整术语地图。</p>
+  </aside>
+
+  <main id="main">
+
+    <!-- ============ 0. 简报 ============ -->
+    <section class="section" id="brief" data-contract="brief">
+      <p class="kicker">0 / 讲解前的简报</p>
+      <h2>先定一条能走通的主线，再开口</h2>
+      <p class="lead">这份简报回答「为什么讲这个、从哪儿切进去、靠哪几个词撑住」，不是功能清单。正文只围绕一个主线困惑展开，其他分支留到术语地图。</p>
+
+      <div class="card">
+        <p><strong>一句话结论：</strong><!-- FILL: 一句话结论 --></p>
+        <p><strong>选定的主线困惑：</strong><!-- FILL: 主线困惑 --></p>
+      </div>
+
+      <h3>入口与核心抽象</h3>
+      <table>
+        <tbody>
+          <tr><th>入口点</th><td><!-- FILL: 请求入口 / 程序启动 / 核心对象创建；代码锚点 --></td></tr>
+          <tr><th>主链路</th><td><!-- FILL: 一条真实路径，贯穿哪些模块 --></td></tr>
+          <tr><th>核心抽象</th><td><!-- FILL: 1–2 个关键决策或对象，Why → How --></td></tr>
+          <tr><th>依赖关系</th><td><!-- FILL: 主链路必经 vs 旁支 --></td></tr>
+        </tbody>
+      </table>
+
+      <h3>反直觉点与可类比点</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>位置</th><th>你以为 A</th><th>实际上 B</th></tr></thead>
+        <tbody><!-- FILL: 至少一行转折 --></tbody>
+      </table></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>机制</th><th>日常类比</th><th>对应关系</th></tr></thead>
+        <tbody><!-- FILL: 每个核心机制的日常类比 --></tbody>
+      </table></div>
+      <p class="small muted">如果仓库有多模态能力：这里要交代共性骨架、分叉点、跨模态共有的机制；正文先沿抽象请求链路走，再在分叉点拆，不按模态平铺。</p>
+
+      <h3>专有名词侦查：五类分流</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>类别</th><th>本主题里的词</th><th>怎么处理</th></tr></thead>
+        <tbody>
+          <tr><td>领域概念</td><td><!-- FILL --></td><td>人话 + 类比 + 锚点 + 反例，按依赖解锁</td></tr>
+          <tr><td>仓库自造词</td><td><!-- FILL --></td><td>命名解码 + 解决什么问题</td></tr>
+          <tr><td>框架通用词</td><td><!-- FILL --></td><td>一句话带过</td></tr>
+          <tr><td>代码标识符</td><td><!-- FILL --></td><td>只当锚点，不拿来当概念讲</td></tr>
+          <tr><td>旁支术语</td><td><!-- FILL --></td><td>正文不展开，放到文末术语地图</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>最小术语集 <span class="small muted">只放读懂这条主线必经的 3–5 个词；别背，跟着正文走到它们时再回来</span></h3>
+      <div class="term-grid"><!-- FILL: 3–5 张 .term-mini 人物卡，每张有人话、类比、代码锚点、不这样会怎样 --></div>
+
+      <h3>术语依赖图</h3>
+      <div class="graph"><!-- FILL: 用 ASCII / 静态 SVG 画“先懂谁，再懂谁”；箭头画在依赖上 --></div>
+      <p class="small muted">读法：从左边没有箭头的词开始。主链路上只放必经的词；旁边搜索、码率控制、多线程等词先收在文末「用到再查」。</p>
+
+      <details>
+        <summary>术语三问（判断一个词要不要在正文里讲）</summary>
+        <div class="inside"><div class="table-scroll"><table>
+          <thead><tr><th>术语</th><th>它解决什么问题？</th><th>不用它会怎样？</th><th>在主线哪一步？</th></tr></thead>
+          <tbody><!-- FILL: 主线术语各一行 --></tbody>
+        </table></div></div>
+      </details>
+    </section>
+
+    <!-- ============ hooks ============ -->
+    <section class="section" id="hooks" data-contract="hooks">
+      <p class="kicker">钩子候选 · 不是正文</p>
+      <h2>三个以上的开场，只留一个</h2>
+      <p>候选之间要换角度：现象、代价、反常识、边界。选定标准不是「哪句更酷」，而是哪一句能贯穿最多模块，并让结尾有得回扣。</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>#</th><th>角度</th><th>钩子候选</th><th>能否贯穿 / 判决</th></tr></thead>
+        <tbody><!-- FILL: 3–5 行候选，标出选定 --></tbody>
+      </table></div>
+      <p class="note"><strong>选定：</strong><!-- FILL: 选哪一个，为什么；结尾要回扣它 --></p>
+    </section>
+
+    <!-- ============ 1 ============ -->
+    <section class="section" id="step-1" data-contract="step-1">
+      <p class="kicker">1 / 开场钩子</p>
+      <h2><!-- FILL: 用一句反直觉的追问把读者拉住；不要“XX 是什么” --></h2>
+      <p class="lead"><!-- FILL: 3–5 句，从现象 / 困惑切入，最后明确本文要解决的那一个困惑 --></p>
+      <blockquote class="quote"><!-- FILL: 把读者此刻脑子里冒出的那个问题，写成一句话 --></blockquote>
+    </section>
+
+    <!-- ============ 2 ============ -->
+    <section class="section" id="step-2" data-contract="step-2">
+      <p class="kicker">2 / 最小朴素模型</p>
+      <h2><!-- FILL: 让读者先“以为懂了” --></h2>
+      <p><!-- FILL: 只给能支撑下一步的最小模型：谁对谁做什么 --></p>
+      <div class="analogy"><div class="stamp">日常类比</div><div><p><!-- FILL --></p><p class="mapping"><!-- FILL: 类比的哪一部分对应机制的哪一部分 --></p></div></div>
+      <!-- 如果适合，用一个轻量步骤图或小表格，不画完整架构图。 -->
+    </section>
+
+    <!-- ============ 3 ============ -->
+    <section class="section" id="step-3" data-contract="step-3">
+      <p class="kicker">3 / 暴露缺口</p>
+      <h2><!-- FILL: 朴素模型在哪个边界会崩 --></h2>
+      <p><!-- FILL --></p>
+      <div class="turn"><div><strong>你以为 A</strong><!-- FILL --></div><div class="arrow" aria-hidden="true">→</div><div class="is"><strong>其实 B</strong><!-- FILL --></div></div>
+      <p class="note"><!-- FILL: 用一个具体场景 / 数字说明：会丢、会重复、会阻塞、会不一致，还是无法复用调度？ --></p>
+    </section>
+
+    <!-- ============ 4 ============ -->
+    <section class="section" id="step-4" data-contract="step-4">
+      <p class="kicker">4 / 关键洞察与核心抽象</p>
+      <h2><!-- FILL: “原来关键在这里” --></h2>
+      <p><!-- FILL: 先讲 Why，再讲 How。最多两个设计决策，不要倒概念 --></p>
+      <div class="analogy"><div class="stamp">日常类比</div><div><p><!-- FILL --></p><p class="mapping"><!-- FILL --></p></div></div>
+      <blockquote class="quote"><!-- FILL: 一句可带走的洞察 --></blockquote>
+    </section>
+
+    <!-- ============ 5 ============ -->
+    <section class="section" id="step-5" data-contract="step-5">
+      <p class="kicker">5 / 沿主链路走一遍</p>
+      <h2><!-- FILL: 从入口到出口，这条链怎么走 --></h2>
+      <p><!-- FILL: 选一条真实路径，一开始就说明是哪条；动态优先、纵向优先 --></p>
+      <div class="path"><!-- FILL: 5–9 个 article；每步：发生什么、交给谁、代码锚点 -->
+        <article><div><h3>第 1 步</h3><p>...</p><p class="anchor">...</p></div></article>
+      </div>
+      <p class="small muted">需要图示时，用会动的阶段链或等价的 ASCII；完整架构图仍放到第 7 步之后。</p>
+    </section>
+
+    <!-- ============ 6 ============ -->
+    <section class="section" id="step-6" data-contract="step-6">
+      <p class="kicker">6 / 拆关键机制</p>
+      <h2><!-- FILL: 只拆 2–3 个最影响理解的机制 --></h2>
+      <p><!-- FILL: 按认知依赖，不按目录顺序 --></p>
+      <h3>机制一：<!-- FILL --></h3>
+      <p><!-- FILL: 为什么 → 怎么工作 --></p>
+      <div class="turn"><div><strong>你以为</strong><!-- FILL --></div><div class="arrow" aria-hidden="true">→</div><div class="is"><strong>其实</strong><!-- FILL --></div></div>
+      <div class="analogy"><div class="stamp">日常类比</div><div><p><!-- FILL --></p><p class="mapping"><!-- FILL --></p></div></div>
+      <!-- FILL: 其余机制；每个机制有转折 + 日常类比；新术语按四件套解锁 -->
+    </section>
+
+    <!-- ============ 7 ============ -->
+    <section class="section" id="step-7" data-contract="step-7">
+      <p class="kicker">7 / 取舍、边界与闭环</p>
+      <h2><!-- FILL: 不这样会怎样，代价是什么 --></h2>
+      <p><!-- FILL: 代价、限制、适用边界 --></p>
+      <h3>回看地图：一条主线和它的旁支</h3>
+      <div class="flowmap"><!-- FILL: 架构全貌图只在这里出现；一张图呈现主线 + 分叉 + 旁支，不要三张并列 -->
+        <div class="flow-row"><div class="label">entry</div><div><strong>...</strong><small>...</small></div></div>
+      </div>
+      <p class="small muted">读图顺序：沿着主线走，分叉只在需要时走；旁支只是索引，不是第二篇正文。</p>
+      <blockquote class="quote"><strong>原来如此：</strong><!-- FILL: 回到开头的困惑，用一句话收束 --></blockquote>
+    </section>
+
+    <!-- ============ term map ============ -->
+    <section class="section" id="term-map" data-contract="term-map">
+      <p class="kicker">附录 A / 术语地图</p>
+      <h2>不必一次记完，知道去哪查就行</h2>
+      <div class="map">
+        <div><h3>必知</h3><ul><!-- FILL: 读懂主线必须懂的词；每条一句回指 --></ul></div>
+        <div><h3>用到再查</h3><ul><!-- FILL: 可能遇到但不挡主线的词 --></ul></div>
+        <div><h3>旁支</h3><ul><!-- FILL: 只在优化 / 配置 / 扩展里出现的词，不展开 --></ul></div>
+      </div>
+      <p class="small muted">这张地图按“读懂主线要什么”分层，不按字母、不按目录。一个词若在正文第一次出现，它的四件套就在正文或最小术语集里，不靠这里补课。</p>
+    </section>
+
+    <!-- ============ evidence ============ -->
+    <section class="section" id="evidence" data-contract="evidence">
+      <p class="kicker">附录 B / 证据与自查</p>
+      <h2>哪句是代码说的，哪句只是类比</h2>
+      <div class="evidence-list"><!-- FILL: 关键结论 → 文件:行号 / 来源链接 / 示意 / 未核实 --></div>
+      <h3>交付前过一遍</h3>
+      <div class="check"><span>✓</span><span>第一张内容页是 3–5 句开场钩子，不是功能清单、目录或定义表。</span></div>
+      <div class="check"><span>✓</span><span>七步顺序完整：钩子 → 朴素模型 → 缺口 → 洞察 → 主链路 → 机制 → 取舍与回扣。</span></div>
+      <div class="check"><span>✓</span><span>每个主要部分都有「你以为 A，其实 B」；每个核心机制都有日常类比和对应关系。</span></div>
+      <div class="check"><span>✓</span><span>没有类比的连续纯技术描述不超过 3 句；「首先/其次/最后」没有当骨架用超过一次。</span></div>
+      <div class="check"><span>✓</span><span>每段最多 1–2 个新术语；必知术语首次出现有“四件套”，后文只回指。</span></div>
+      <div class="check"><span>✓</span><span>五类名词分开了；代码标识符不是概念；旁支词没有抢主线戏份。</span></div>
+      <div class="check"><span>✓</span><span>架构全貌图在最后；如果仓库多模态，正文按共性骨架走，分叉点集中标注，没有三张并列图。</span></div>
+      <div class="check"><span>✓</span><span>结尾回到开头的困惑，并有一句“原来如此”。</span></div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer"><div class="wrap"><b>xiaobai-explainer-v2</b> · 正文是 HTML；动画幻灯片由随 skill 分发的 pixel-deck 生成。事实以代码与来源为准，类比只负责搭桥。</div></footer>
+
+<script>
+(() => {
+  const bar = document.getElementById("progress");
+  const links = [...document.querySelectorAll("#toc a")];
+  const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const onScroll = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+    let current = sections[0];
+    for (const s of sections) if (s.getBoundingClientRect().top <= 120) current = s;
+    for (const a of links) a.classList.toggle("active", current && a.getAttribute("href") === "#" + current.id);
+  };
+  addEventListener("scroll", onScroll, {passive:true});
+  addEventListener("resize", onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>
