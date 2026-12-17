@@ -1,6 +1,13 @@
 {
   "name": "xiaobai-explainer",
+  "version": "2.1.0",
   "private": true,
-  "description": "Internal dependencies of the xiaobai-explainer skill: packages a sub-skill needs but does not ship (the \"peers\" listed in sub-skills/sources.json). scripts/update-sub-skills.mjs installs them when they are missing; nothing here is published. Currently empty: pixel-deck needs no extra package.",
-  "dependencies": {}
+  "description": "Dual-track Chinese HTML explainer skill: a feature-map explainer plus a narrowed deep-dive explainer, each with a pixel-deck animation. Fail-closed fresh pixel-deck refresh. Scripts: refresh (mandatory first step), init-run, validate-run. No published dependencies.",
+  "scripts": {
+    "refresh": "node scripts/refresh-pixel-deck.mjs",
+    "init": "node scripts/init-run.mjs",
+    "validate": "node scripts/validate-run.mjs"
+  },
+  "dependencies": {},
+  "license": "UNLICENSED"
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{TITLE}} · xiaobai-explainer-v2</title>
+<title>{{TITLE}} · xiaobai-explainer</title>
 <style>
 :root{
   --paper:#f3e8cf; --paper-2:#ecdfc0; --card:#fff9ea; --card-2:#fbf1d8; --ink:#281b11;
@@ -161,19 +161,20 @@ details .inside{padding:2px 18px 16px}
 }
 </style>
 </head>
-<body>
+<body data-track="{{TRACK_ID}}">
 <div class="topbar" aria-hidden="true"><i id="progress"></i></div>
 <a class="skip" href="#main">跳到正文</a>
 
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">xiaobai-explainer-v2 · 单主线讲解 · {{SLUG}}</p>
+    <p class="eyebrow">xiaobai-explainer · {{TRACK_LABEL}} · {{SLUG}}</p>
     <div class="hero-grid">
       <div>
         <h1>{{TITLE}}</h1>
         <p class="sub">{{SUBTITLE}}</p>
         <div class="meta"><span>主题：{{TOPIC}}</span><span>语料：{{CORPUS}}</span><span>日期：{{DATE}}</span></div>
-        <a class="cta" href="pixel-deck.html">看这场的动画幻灯片 <span aria-hidden="true">→</span></a>
+        <a class="cta" href="{{DECK_FILE}}">看这场的动画幻灯片 <span aria-hidden="true">→</span></a>
+        <p class="small muted" style="margin-top:16px">同一次侦查的姊妹篇：<a href="{{SIBLING_FILE}}">{{SIBLING_LABEL}}</a></p>
       </div>
       <!-- 这里的图只负责抛出主线意象，不要在这里放完整架构图。完整架构图放在第 7 步之后。 -->
       <aside class="hero-art" aria-label="开头谜题示意：一张原图绕进了自己的重建结果">
@@ -211,6 +212,7 @@ details .inside{padding:2px 18px 16px}
     <h2>这条主线</h2>
     <nav id="toc">
       <a href="#brief"><b>0</b><span>侦查与主线选择</span></a>
+{{FEATURE_DIRECTIONS_NAV}}
       <a href="#hooks"><b>✦</b><span>钩子候选与选定</span></a>
       <a href="#step-1"><b>1</b><span>开场钩子</span></a>
       <a href="#step-2"><b>2</b><span>最小朴素模型</span></a>
@@ -231,7 +233,7 @@ details .inside{padding:2px 18px 16px}
     <section class="section" id="brief" data-contract="brief">
       <p class="kicker">0 / 讲解前的简报</p>
       <h2>先定一条能走通的主线，再开口</h2>
-      <p class="lead">这份简报回答「为什么讲这个、从哪儿切进去、靠哪几个词撑住」，不是功能清单。正文只围绕一个主线困惑展开，其他分支留到术语地图。</p>
+      <p class="lead">这份简报回答「为什么讲这个、从哪儿切进去、靠哪几个词撑住」，不是功能清单。正文只围绕这一篇的主线困惑展开；需要保留的分支归到功能方向总览或术语地图。</p>
 
       <div class="card">
         <p><strong>一句话结论：</strong><!-- FILL: 一句话结论 --></p>
@@ -400,7 +402,7 @@ details .inside{padding:2px 18px 16px}
   </main>
 </div>
 
-<footer class="footer"><div class="wrap"><b>xiaobai-explainer-v2</b> · 正文是 HTML；动画幻灯片由随 skill 分发的 pixel-deck 生成。事实以代码与来源为准，类比只负责搭桥。</div></footer>
+<footer class="footer"><div class="wrap"><b>xiaobai-explainer</b> · 正文是 HTML；动画幻灯片由随 skill 分发的 pixel-deck 生成。事实以代码与来源为准，类比只负责搭桥。</div></footer>
 
 <script>
 (() => {

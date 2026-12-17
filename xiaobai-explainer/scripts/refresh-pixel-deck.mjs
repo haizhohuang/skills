@@ -68,14 +68,14 @@ function main() {
   const record = lockDoc && typeof lockDoc === "object" ? lockDoc[TARGET] ?? null : null;
   const cfg = source[TARGET];
   if (!cfg) throw new Error("sub-skills/sources.json 中没有 pixel-deck 条目");
-  if (Object.keys(source).length !== 1) throw new Error("v2 只允许 sub-skills/sources.json 中出现 pixel-deck 一个子 skill");
+  if (Object.keys(source).length !== 1) throw new Error("本 skill 只允许 sub-skills/sources.json 中出现 pixel-deck 一个子 skill");
   assertTrusted(cfg, "sources.json");
 
   // A test-only override lets the self-test exercise a local bare repository.
   // Production invocations always use the pinned trust anchor above.
-  const testMode = process.env.XIAOBAI_V2_REFRESH_TEST === "1";
-  const repo = testMode && process.env.XIAOBAI_V2_REFRESH_TEST_REPO ? process.env.XIAOBAI_V2_REFRESH_TEST_REPO : cfg.repo;
-  if (testMode && !process.env.XIAOBAI_V2_REFRESH_TEST_REPO) throw new Error("测试模式缺少 XIAOBAI_V2_REFRESH_TEST_REPO");
+  const testMode = process.env.XIAOBAI_REFRESH_TEST === "1";
+  const repo = testMode && process.env.XIAOBAI_REFRESH_TEST_REPO ? process.env.XIAOBAI_REFRESH_TEST_REPO : cfg.repo;
+  if (testMode && !process.env.XIAOBAI_REFRESH_TEST_REPO) throw new Error("测试模式缺少 XIAOBAI_REFRESH_TEST_REPO");
 
   const head = git(["ls-remote", repo, `refs/heads/${cfg.ref}`], { timeout: 45000 }).trim().split(/\s+/)[0];
   if (!/^[0-9a-f]{40}$/.test(head)) throw new Error(`无法在 ${repo} 上确认 ${cfg.ref} 的最新提交`);
@@ -96,7 +96,7 @@ function main() {
     throw new Error("本地像素副本存在但没有锁定清单，无法判断哪些文件是上游的；未覆盖。确认覆盖请显式加 --force");
   }
 
-  const work = mkdtempSync(join(realTmp(), "xiaobai-v2-pixel-deck-"));
+  const work = mkdtempSync(join(realTmp(), "xiaobai-pixel-deck-"));
   let staging = null;
   let backup = null;
   let installed = false;

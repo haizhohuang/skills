@@ -1,205 +1,153 @@
 #!/usr/bin/env node
-// Create the output skeleton for one xiaobai-explainer run, write its manifest, and
-// register the features the run will explain.
+// Scaffold one xiaobai-explainer dual-track run from the offline templates.
+// Run refresh-pixel-deck.mjs first; this script copies the currently verified
+// pixel-deck template twice, once for each required track.
 //
-// Start a run:
-//   node init-run.mjs --topic "<topic>" [--slug <slug>] [--corpus <dir>] [--parent <dir>] [--language zh-CN|en]
-// Register one feature in an existing run. Repeat in the order the features will be made:
-//   node init-run.mjs --run <run-dir> --feature <id> "<title>" [--covers <name>[,<name>...]]
-// Record the inventory that the features together must cover (directories, tools, headers,
-// documented features of the repository):
-//   node init-run.mjs --run <run-dir> --inventory "<name>[,<name>...]"
-// Show what a run currently holds:
-//   node init-run.mjs --run <run-dir>
-//
-// The layout of a run is decided here, once, so the prompts and build-index.mjs never have
-// to agree on it by hand. A run explains one topic. Without a repository the topic is the
-// only feature; with one, every feature of the repository gets its own pair of HTML files,
-// so nothing in it is left unexplained. A question-and-answer deck closes the run.
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+// Usage:
+//   node init-run.mjs --slug x265 --topic "一个主题" [--corpus /abs/path]
+// Output: prints the absolute run directory on the last line.
 
-const LABELS = { zh: "动画幻灯片", en: "Animated slides" };
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const opts = parse(process.argv.slice(2));
-if (opts.help) usage(0);
-
-// Register features or an inventory in an existing run.
-if (opts.run) {
-  const dir = resolve(opts.run);
-  const manifestPath = join(dir, "manifest.json");
-  if (!existsSync(manifestPath)) fail(`no manifest.json in ${dir}`);
-  const m = JSON.parse(readFileSync(manifestPath, "utf8"));
-  m.features ??= [];
-  m.inventory ??= [];
-
-  for (const f of opts.features) {
-    if (!ID.test(f.id)) fail(`feature id must be lowercase letters, digits and single hyphens, for example lossy-encode (got "${f.id}")`);
-    if (!f.title.trim()) fail(`feature ${f.id} needs a title`);
-    if (m.features.some((x) => x.id === f.id)) fail(`feature ${f.id} is already registered`);
-    mkdirSync(join(dir, "features", f.id), { recursive: true });
-    m.features.push(feature(m, f.id, f.title.trim(), f.covers));
-    const added = m.features[m.features.length - 1];
-    console.log(`feature ${added.id}: ${added.title}`);
-    console.log(`  brief:   ${join(dir, added.brief)}`);
-    console.log(`  deck:    ${join(dir, added.file)}`);
-    console.log(`  terms:   ${join(dir, added.termsFile)}`);
-  }
-  if (opts.inventory) {
-    m.inventory = [...new Set(opts.inventory)];
-    console.log(`inventory: ${m.inventory.length} names`);
-  }
-  m.qa ??= qaRecord(m);
-  mkdirSync(join(dir, m.qa.dir), { recursive: true });
-  writeFileSync(manifestPath, `${JSON.stringify(m, null, 2)}\n`);
-  if (!opts.features.length && !opts.inventory) {
-    console.log(`${m.features.length} feature(s) in ${dir}`);
-    for (const f of m.features) console.log(`  ${f.id.padEnd(24)} ${f.status.padEnd(8)} ${f.title}`);
-    console.log(`  ${m.qa.id.padEnd(24)} ${m.qa.status.padEnd(8)} ${m.qa.title}`);
-  }
-  if (m.inventory.length) {
-    const covered = new Set(m.features.flatMap((f) => f.covers));
-    const open = m.inventory.filter((name) => !covered.has(name));
-    if (open.length) console.log(`not covered by any feature yet: ${open.join(", ")}`);
-  }
-  process.exit(0);
-}
-
-// Start a run.
-if (!opts.topic) usage(2);
-const language = opts.language ?? "zh-CN";
-const lang = language.toLowerCase().startsWith("zh") ? "zh" : "en";
-const slug = opts.slug ?? slugify(opts.topic);
-if (!ID.test(slug)) {
-  fail(`--slug must be lowercase letters, digits and single hyphens, for example tcp-handshake (got "${slug}"). Pass --slug when the topic has no latin words.`);
-}
-
-// The repository or folder being explained, when there is one. It is recorded so the briefs,
-// the prompts and the index page can all name it.
-let corpus = null;
-if (opts.corpus !== undefined) {
-  corpus = resolve(opts.corpus);
-  if (!existsSync(corpus) || !statSync(corpus).isDirectory()) fail(`--corpus is not a directory: ${corpus}`);
-}
-
-const parent = resolve(opts.parent ?? "xiaobai-explainer");
-const out = join(parent, `${slug}-${stamp(new Date())}`);
-mkdirSync(out, { recursive: true });
-
-const m = {
-  skill: "xiaobai-explainer",
-  slug,
-  topic: opts.topic,
-  language,
-  createdAt: new Date().toISOString(),
-  corpus,
-  conclusion: "",
-  // Names in the repository that the features together must cover. build-index.mjs checks
-  // that every one of them belongs to at least one feature, so nothing is silently dropped.
-  inventory: [],
-  features: [],
-  qa: null,
+const SKILL_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const valueOf = (name) => {
+  const i = args.indexOf(name);
+  if (i < 0) return null;
+  const v = args[i + 1];
+  if (!v || v.startsWith("--")) throw new Error(`${name} 缺少值`);
+  return v;
 };
-// Without a repository there is nothing to split: the topic is the one feature.
-if (!corpus) {
-  mkdirSync(join(out, "features", slug), { recursive: true });
-  m.features.push(feature(m, slug, opts.topic, []));
-}
-m.qa = qaRecord(m, lang);
-mkdirSync(join(out, m.qa.dir), { recursive: true });
-writeFileSync(join(out, "manifest.json"), `${JSON.stringify(m, null, 2)}\n`);
-console.log(out);
-if (corpus) {
-  console.error(`repository given: list its features in brief.md, then register each with`);
-  console.error(`  node ${import.meta.filename} --run ${out} --feature <id> "<title>" --covers <dir-or-tool,...>`);
-} else {
-  console.error(`one feature (the topic itself): ${join(out, m.features[0].file)}`);
-}
-console.error(`then the question-and-answer deck: ${join(out, m.qa.file)} (brief: ${join(out, m.qa.brief)})`);
 
-// The question-and-answer deck is made last, after every feature deck and term deck, so its
-// answers can point at the decks that explain each topic in depth. It has no term deck.
-function qaRecord(m, lang = "zh") {
-  return {
-    id: "qa",
-    title: lang === "zh" ? "问答幻灯片" : "Q&A deck",
-    dir: "qa",
-    brief: "qa/brief.md",
-    file: `${m.slug}-qa-pixel-deck.html`,
-    status: "pending",
-    summary: "",
-    verified: "",
-    missing: "",
-    extras: [],
-  };
-}
-
-// One feature of the run. Its two HTML files are named after it; the whole-topic feature of a
-// run without a repository is named after the slug alone.
-function feature(m, id, title, covers) {
-  const whole = m.features.length === 0 && !m.corpus;
-  const base = whole ? m.slug : `${m.slug}-${id}`;
-  return {
-    id,
-    title,
-    // Directories, tools, headers or documented features this feature explains.
-    covers: [...covers],
-    dir: `features/${id}`,
-    brief: `features/${id}/brief.md`,
-    file: `${base}-pixel-deck.html`,
-    // Every feature also explains the terms its deck uses, in a second deck of its own.
-    termsFile: `${base}-pixel-deck-terms.html`,
-    status: "pending",
-    summary: "",
-    termsSummary: "",
-    verified: "",
-    missing: "",
-    extras: [],
-  };
-}
-
-function parse(argv) {
-  const o = { features: [], help: false };
-  let current = null;
-  const takes = new Set(["--topic", "--slug", "--corpus", "--parent", "--language", "--run", "--inventory"]);
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--help" || a === "-h") { o.help = true; return o; }
-    if (takes.has(a)) { o[a.slice(2)] = argv[++i]; continue; }
-    if (a === "--feature") { current = { id: argv[++i], title: argv[++i] ?? "", covers: [] }; o.features.push(current); continue; }
-    if (a === "--covers") {
-      if (!current) fail("--covers must follow the --feature it describes");
-      current.covers = String(argv[++i] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-      continue;
-    }
-    fail(`unknown argument: ${a}`);
+try {
+  const slug = valueOf("--slug");
+  const topic = valueOf("--topic");
+  const corpusArg = valueOf("--corpus");
+  if (!slug || !topic || args.includes("--help")) {
+    console.log('usage: node init-run.mjs --slug <slug> --topic "<主题>" [--corpus <路径>]');
+    process.exit(slug && topic ? 0 : 2);
   }
-  if (o.inventory) o.inventory = o.inventory.split(",").map((s) => s.trim()).filter(Boolean);
-  for (const f of o.features) if (f.id === undefined || f.id.startsWith("--")) fail("--feature needs an id and a title");
-  return o;
-}
+  if (!/^[a-z0-9][a-z0-9-]{0,47}$/.test(slug)) throw new Error("--slug 只能是小写英文、数字和连字符，最长 48 个字符");
+  let corpus = null;
+  if (corpusArg) {
+    corpus = realpathSync(resolve(corpusArg));
+    statSync(corpus);
+  }
 
-function usage(code) {
-  console.error(`usage: node init-run.mjs --topic "<topic>" [--slug <slug>] [--corpus <dir>] [--parent <dir>] [--language zh-CN|en]
-       node init-run.mjs --run <run-dir> --feature <id> "<title>" [--covers <name>[,<name>...]]
-       node init-run.mjs --run <run-dir> --inventory "<name>[,<name>...]"
-       node init-run.mjs --run <run-dir>`);
-  process.exit(code);
-}
+  const lock = JSON.parse(readFileSync(join(SKILL_DIR, "sub-skills/sources.lock.json"), "utf8"))["pixel-deck"];
+  if (!lock?.commit) throw new Error("没有已验证的 pixel-deck 锁定记录；请先运行 refresh-pixel-deck.mjs");
+  const now = new Date();
+  const p2 = (n) => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
+  const runsRoot = process.env.XIAOBAI_RUN_ROOT ? resolve(process.env.XIAOBAI_RUN_ROOT) : join(process.cwd(), "xiaobai-explainer-runs");
+  const runDir = join(runsRoot, `${slug}-${stamp}`);
+  if (existsSync(runDir)) throw new Error(`输出目录已存在：${runDir}`);
 
-function slugify(text) {
-  const words = text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-  return words.slice(0, 4).join("-");
-}
+  mkdirSync(runDir, { recursive: true });
+  const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const date = now.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" });
+  const reportTpl = readFileSync(join(SKILL_DIR, "templates/report.html"), "utf8");
+  const briefTpl = readFileSync(join(SKILL_DIR, "templates/brief.md"), "utf8");
+  const featureDirectionsTpl = readFileSync(join(SKILL_DIR, "templates/feature-directions.html"), "utf8");
 
-// Local time, so the folder name reads the same as the user's clock.
-function stamp(date) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-}
+  const fillReport = (vars) => {
+    let html = reportTpl;
+    for (const [key, value] of Object.entries(vars)) html = html.replaceAll(key, value);
+    return html;
+  };
+  const base = {
+    "{{TOPIC}}": esc(topic),
+    "{{SLUG}}": esc(slug),
+    "{{DATE}}": date,
+    "{{CORPUS}}": esc(corpus || "未提供语料，依据公开资料"),
+  };
 
-function fail(message) {
-  console.error(message);
-  process.exit(2);
+  const featureVars = {
+    ...base,
+    "{{TRACK_ID}}": "feature-map",
+    "{{TRACK_LABEL}}": "功能方向篇",
+    "{{TITLE}}": esc(`功能方向篇：${topic}`),
+    "{{SUBTITLE}}": "先看这个仓库有哪些功能方向，再看它们怎样共享一套骨架、在哪里分叉。",
+    "{{DECK_FILE}}": "feature-map-pixel-deck.html",
+    "{{SIBLING_FILE}}": "deep-dive.html",
+    "{{SIBLING_LABEL}}": "第二篇：深挖篇",
+    "{{FEATURE_DIRECTIONS_NAV}}": '      <a href="#feature-directions"><b>▦</b><span>功能方向总览</span></a>',
+  };
+  const deepVars = {
+    ...base,
+    "{{TRACK_ID}}": "deep-dive",
+    "{{TRACK_LABEL}}": "深挖篇",
+    "{{TITLE}}": esc(topic),
+    "{{SUBTITLE}}": "从一个功能方向里收窄到一条主线：把复杂机制讲成一条能走通的路。",
+    "{{DECK_FILE}}": "deep-dive-pixel-deck.html",
+    "{{SIBLING_FILE}}": "feature-map.html",
+    "{{SIBLING_LABEL}}": "第一篇：功能方向篇",
+    "{{FEATURE_DIRECTIONS_NAV}}": "",
+  };
+
+  let featureHtml = fillReport(featureVars);
+  const hookMarker = "<!-- ============ hooks ============ -->";
+  if (!featureHtml.includes(hookMarker)) throw new Error("report.html 中找不到 hooks 标记，无法插入功能方向总览");
+  featureHtml = featureHtml.replace(hookMarker, `${featureDirectionsTpl}\n\n    ${hookMarker}`);
+  writeFileSync(join(runDir, "feature-map.html"), featureHtml);
+  writeFileSync(join(runDir, "deep-dive.html"), fillReport(deepVars));
+
+  let brief = briefTpl;
+  for (const [key, value] of Object.entries({ "{{TOPIC}}": esc(topic), "{{CORPUS}}": esc(corpus || "未提供语料，依据公开资料") })) brief = brief.replaceAll(key, value);
+  writeFileSync(join(runDir, "brief.md"), brief);
+
+  const deckTemplate = join(SKILL_DIR, "sub-skills/pixel-deck/template/deck.html");
+  copyFileSync(deckTemplate, join(runDir, "feature-map-pixel-deck.html"));
+  copyFileSync(deckTemplate, join(runDir, "deep-dive-pixel-deck.html"));
+
+  const manifest = {
+    skill: "xiaobai-explainer",
+    version: "2.1.0",
+    slug,
+    topic,
+    corpus,
+    language: "zh-CN",
+    createdAt: now.toISOString(),
+    status: "in_progress",
+    brief: "brief.md",
+    tracks: {
+      featureMap: {
+        label: "功能方向篇",
+        html: "feature-map.html",
+        deck: "feature-map-pixel-deck.html",
+        shots: "shots/feature-map/",
+        status: "in_progress",
+      },
+      deepDive: {
+        label: "深挖篇",
+        html: "deep-dive.html",
+        deck: "deep-dive-pixel-deck.html",
+        shots: "shots/deep-dive/",
+        status: "in_progress",
+      },
+    },
+    pixelDeck: {
+      repo: lock.repo,
+      ref: lock.ref,
+      commit: lock.commit,
+      commitDate: lock.commitDate || null,
+      verifiedAt: now.toISOString(),
+    },
+    validation: { featureMap: "pending", deepDive: "pending" },
+  };
+  writeFileSync(join(runDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+
+  console.log(`已创建双主线运行目录：${runDir}`);
+  console.log(`共用简报：${join(runDir, "brief.md")}`);
+  console.log(`第一篇 功能方向篇：${join(runDir, "feature-map.html")}`);
+  console.log(`  动画：${join(runDir, "feature-map-pixel-deck.html")}`);
+  console.log(`第二篇 深挖篇：${join(runDir, "deep-dive.html")}`);
+  console.log(`  动画：${join(runDir, "deep-dive-pixel-deck.html")}`);
+  console.log("两篇的 HTML 和 deck 都必须完成并各跑一次 shoot.mjs。");
+  console.log(runDir);
+} catch (error) {
+  console.error(`创建运行目录失败：${error.message}`);
+  process.exit(1);
 }
