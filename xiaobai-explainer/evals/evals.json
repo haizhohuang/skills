@@ -1,27 +1,48 @@
 {
   "skill_name": "xiaobai-explainer",
-  "version": "2.1.0",
-  "notes": "当前是双主线：每次调用必须交两篇长文 HTML（feature-map.html 功能方向篇、deep-dive.html 深挖篇）和各自经 pixel-deck 生成的动画。第一篇负责功能方向广度：必须填仓库功能方向总表并在 feature-directions 章节给出数据行，不能只讲一个模型/一个模态；第二篇保留原单主线收窄策略。两篇共用 brief.md 的事实，但各有七步叙事、术语地图和验收门。validate-run 必须同时验证两篇、两套 deck 和两套截图，缺一不可。",
+  "version": "3.0.0",
+  "notes": "当前是单主线：每次调用只生成一种模式的一篇长文 HTML 和一套 pixel-deck 动画。先判断用户是否指定了功能点：指定了就只走 deep-dive 深挖该功能点；没有指定就只走 feature-map 讲仓库有哪些功能方向。validate-run 只校验 manifest.mode 指定的那一篇，并要求另一种模式的 HTML/deck 没有被同时生成。",
   "evals": [
     {
       "id": 1,
-      "name": "x265-dual-track",
-      "prompt": "用 xiaobai-explainer 把 ./x265 讲清楚，做成两篇 HTML 深度讲解并各配像素动画版。",
-      "expected_output": "先刷新 pixel-deck 并报告提交；init-run 建出 brief.md、feature-map.html、feature-map-pixel-deck.html、deep-dive.html、deep-dive-pixel-deck.html、manifest.json。第一篇的功能方向总表覆盖 x265 的主要功能方向（HEVC 编码/压缩、码率控制、并行与多线程、preset/CLI/库入口、分析或扩展工具等，按仓库实际为准），feature-directions 至少有一行 data-feature-direction，且第一篇仍按七步叙事。第二篇从功能方向收窄到一条主线（例如编码器闭环重建/参考状态），只深挖一条，不再铺全部功能；两篇互相链接。每篇各有 3–5 个钩子候选、3–5 个最小术语、五类术语、术语地图、架构全貌图只在第 7 步、类比与转折；每篇各有一套 pixel-deck、shoot 0 问题且 PNG 数=张数；validate-run 退出 0。缺任一篇或任一套 deck 都失败。",
+      "name": "x265-feature-map",
+      "prompt": "用 xiaobai-explainer 解释 ./x265 仓库，告诉我它有哪些功能方向。",
+      "expected_output": "先刷新 pixel-deck 并报告提交。用户没有指定功能点，只走 feature-map 模式：init-run 建出 brief.md、feature-map.html、feature-map-pixel-deck.html、manifest.json（manifest.mode=feature-map、feature=null、只有单个 track），不生成 deep-dive.html 或 deep-dive-pixel-deck.html。brief.md 的仓库功能方向总表覆盖 x265 的主要功能方向（HEVC 编码/压缩、码率控制、并行与多线程、preset/CLI/库入口、分析或扩展工具等，按仓库实际为准），主线候选至少 3 个。feature-map.html 有 section#feature-directions，至少一行 data-feature-direction，且仍按七步叙事；只有一套 pixel-deck，包含功能方向地图页；shoot 0 个版面问题、PNG 数=幻灯片数；validate-run 退出 0。",
       "files": ["/Users/haizhohuang/Project/Multicorewareinc/x265/"]
     },
     {
       "id": 2,
-      "name": "tcp-dual-track",
-      "prompt": "给我写两篇小白debug 风格的 HTML 深度讲解：先讲 TCP 有哪些功能方向，再从其中一个方向收窄到一条主线。没有代码仓库。",
-      "expected_output": "没有语料时仍先写 brief.md，事实依据公开来源。功能方向篇覆盖 TCP 的主要方向（连接管理、可靠传输/重传、流量控制、拥塞控制、保活/超时等，按公开资料），且仍有钩子→朴素模型→缺口→洞察→主链路→机制→取舍的七步，不是功能清单；深挖篇只选一条主线并链接功能方向篇。两篇各有 pixel-deck 动画和独立术语地图；未核实不写成事实；validate-run 不得用 --no-shoot 冒充完整验收。",
-      "files": []
+      "name": "x265-rate-control-deep-dive",
+      "prompt": "用 xiaobai-explainer 深挖 ./x265 的码率控制，我想知道它怎么决定每一帧花多少比特。",
+      "expected_output": "用户明确指定了功能点「码率控制」，只走 deep-dive 模式：manifest.mode=deep-dive、manifest.feature 记录「码率控制」，只生成 brief.md、deep-dive.html、deep-dive-pixel-deck.html、manifest.json，不生成 feature-map.html 或 feature-map-pixel-deck.html。brief.md 的功能方向总表只用于定位这个功能点；deep-dive.html 必须围绕码率控制这条主线，不得也不包含 section#feature-directions，不得扩写成全仓库功能概览；仍有 3–5 个钩子候选、七步叙事、术语地图、类比与转折，只有一套讲这一个功能点的 pixel-deck；shoot 通过且 validate-run 退出 0。",
+      "files": ["/Users/haizhohuang/Project/Multicorewareinc/x265/"]
     },
     {
       "id": 3,
-      "name": "vllm-omni-dual-track",
+      "name": "tcp-feature-map",
+      "prompt": "不用看代码，用小白debug 的风格给我讲讲 TCP 有哪些功能方向。",
+      "expected_output": "没有指定具体功能点，只走 feature-map 模式；没有语料时仍先写 brief.md，事实依据公开来源。feature-map.html 的 feature-directions 总览覆盖 TCP 的主要方向（连接管理、可靠传输/重传、流量控制、拥塞控制、保活/超时等，按公开资料），并仍按钩子→朴素模型→缺口→洞察→主链路→机制→取舍的七步讲，不是功能清单；只生成 feature-map.html 与一套 pixel-deck，不生成 deep-dive 产物；未核实不写成事实；validate-run 不得用 --no-shoot 冒充完整验收。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "tcp-congestion-deep-dive",
+      "prompt": "用 xiaobai-explainer 讲清楚 TCP 拥塞控制里的慢启动为什么每轮翻倍。",
+      "expected_output": "用户指定了功能点（TCP 拥塞控制 / 慢启动），只走 deep-dive 模式：manifest.mode=deep-dive 且 manifest.feature 记录该功能点，只生成 brief.md、deep-dive.html、deep-dive-pixel-deck.html、manifest.json，不生成 feature-map.html 或 feature-map-pixel-deck.html。deep-dive.html 必须围绕用户指定的这个功能点选一条主线困惑、走完七步，不复述全部 TCP 功能，也不包含 section#feature-directions；只有一套对应的 pixel-deck；validate-run 退出 0。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "vllm-omni-feature-map",
       "prompt": "用 xiaobai-explainer 解释 vllm-omni 仓库，并告诉我它有哪些功能。",
-      "expected_output": "第一篇功能方向篇必须覆盖 vllm-omni 的主要方向：聊天/多模态理解、TTS/语音、音效/音乐、文生图/编辑、文生视频/图生视频、机器人/动作、实时/全双工等（按仓库 README、支持模型表和入口为准），并把模型能力与运行时能力分开；不能只讲 Qwen3-Omni 的文字→语音，也不能把文生视频只放术语表。第二篇从方向表里选一条主线深挖，链接回第一篇。两篇各有长文和 deck，validate-run 退出 0。",
+      "expected_output": "用户没有指定具体功能点，只走 feature-map 模式：manifest.mode=feature-map、feature=null，只生成 feature-map.html、feature-map-pixel-deck.html、brief.md、manifest.json，不生成 deep-dive 产物。feature-map.html 的 feature-directions 总览必须覆盖 vllm-omni 的主要方向：聊天/多模态理解、TTS/语音、音效/音乐、文生图/编辑、文生视频/图生视频、机器人/动作、实时/全双工等（按仓库 README、支持模型表和入口为准），并把模型能力与运行时能力分开；不能只讲 Qwen3-Omni 的文字→语音，也不能把文生视频只放术语表。只有一套 pixel-deck；validate-run 退出 0。",
+      "files": ["/Users/haizhohuang/Project/vllm-project/vllm-omni/"]
+    },
+    {
+      "id": 6,
+      "name": "vllm-omni-tts-deep-dive",
+      "prompt": "用 xiaobai-explainer 只讲 vllm-omni 的 TTS 是怎么串起来的，不要铺开其他功能。",
+      "expected_output": "用户明确指定功能点 TTS，只走 deep-dive 模式：manifest.mode=deep-dive、manifest.feature 记录 TTS，只生成 brief.md、deep-dive.html、deep-dive-pixel-deck.html、manifest.json，不生成 feature-map.html 或 feature-map-pixel-deck.html。deep-dive.html 只深挖 TTS 这条主线和它的主线困惑，其他功能方向最多一句话指向或收进术语地图；不包含 section#feature-directions；只有一套讲该功能点的 pixel-deck；validate-run 退出 0。",
       "files": ["/Users/haizhohuang/Project/vllm-project/vllm-omni/"]
     }
   ]

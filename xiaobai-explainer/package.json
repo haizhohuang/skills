@@ -1,8 +1,8 @@
 {
   "name": "xiaobai-explainer",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Dual-track Chinese HTML explainer skill: a feature-map explainer plus a narrowed deep-dive explainer, each with a pixel-deck animation. Fail-closed fresh pixel-deck refresh. Scripts: refresh (mandatory first step), init-run, validate-run. No published dependencies.",
+  "description": "Single-track Chinese HTML explainer skill: one feature-map or one feature deep-dive per invocation, with one pixel-deck animation. Routes by whether the user named a feature point. Fail-closed fresh pixel-deck refresh. Scripts: refresh (mandatory first step), init-run, validate-run. No published dependencies.",
   "scripts": {
     "refresh": "node scripts/refresh-pixel-deck.mjs",
     "init": "node scripts/init-run.mjs",
